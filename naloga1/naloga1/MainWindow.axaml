@@ -1,0 +1,117 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:naloga1="clr-namespace:naloga1"
+        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+        MinWidth="500" MinHeight="600"
+        x:Class="naloga1.MainWindow"
+        Title="DevCode">
+        
+        <Grid>
+                <Grid.RowDefinitions>
+                        <RowDefinition Height="40"/> <!-- Top bar -->
+                        <RowDefinition Height="*"/> <!-- Content -->
+                </Grid.RowDefinitions>
+                
+                
+                <Grid DockPanel.Dock="Top" Background="#222222"> <!--TOP-->
+                        <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"></ColumnDefinition>
+                                <ColumnDefinition Width="Auto"></ColumnDefinition>
+                                <ColumnDefinition Width="*"></ColumnDefinition>
+                                <ColumnDefinition Width="Auto"></ColumnDefinition>
+                                <ColumnDefinition Width="Auto"></ColumnDefinition>
+                                <ColumnDefinition Width="Auto"></ColumnDefinition>
+                        </Grid.ColumnDefinitions>
+                        
+                        <TextBlock Text="DC" Foreground="#FFFFFF" Background="Transparent" Margin="10" VerticalAlignment="Center"/>
+                        <Button Grid.Column="1" x:Name="ToggleButton" Content="-" 
+                                Foreground="#FFFFFF" Background="Transparent" 
+                                Click="ToggleButton_Click"/>
+                       
+                        <TextBox Grid.Column="2" HorizontalAlignment="Center"
+                                 Foreground="#FFFFFF" Background="Transparent"
+                                 Watermark="Search..."> </TextBox> 
+                        <Button Grid.Column="4" Content="N" HorizontalAlignment="Right"
+                                Foreground="#FFFFFF" Background="Transparent"/>
+                        <Button Grid.Column="5" Content="d1ram" HorizontalAlignment="Right" 
+                                Foreground="#FFFFFF" Background="Transparent"/>
+                        
+                </Grid> <!--CONTENT-->
+                <Grid Grid.Row="1">
+                        <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="250"/> <!-- Left panel -->
+                                <ColumnDefinition Width="*"/> <!-- Main content -->
+                        </Grid.ColumnDefinitions>
+            
+                        <!-- Боковая панель с репозиториями -->
+                        <DockPanel Grid.Row="1" Name="LeftDockPanel"  DockPanel.Dock="Left" Width="250" Background="#0C7489" IsVisible="True">
+                                <Button Content="New chat 🗒" DockPanel.Dock="Bottom" Height="30" Margin="5" Background="#D7D9CE" Foreground="#119DA4" Click="OpenSettingsWindow_Click"> </Button>
+                                <TreeView>
+                                        <TreeViewItem Header="Chats" Foreground="#D7D9CE">
+                                                <TreeViewItem Header="Private chats 👤" Foreground="#D7D9CE" PointerPressed="OpenListOfPrivateChats"/>
+                                                <TreeViewItem Header="Command Chats 👥" Foreground="#D7D9CE"/>
+                                                <TreeViewItem Header="Project Channels  📁" Foreground="#D7D9CE"/>
+                                        </TreeViewItem>
+                                </TreeView> 
+                        </DockPanel>
+            
+                        <!-- чат -->
+                        <Grid Grid.Column="1" Grid.Row="1" Name="ChatGrid" Background="#FFFFFF" IsVisible="False">
+                                <Grid.RowDefinitions>
+                                        <RowDefinition Height="40"></RowDefinition>
+                                        <RowDefinition Height="*"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="50"/>
+                                </Grid.RowDefinitions>
+                                
+                                <Grid Background="#13505B" Grid.Row="0">
+                                        <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto"></ColumnDefinition>
+                                                <ColumnDefinition Width="*"></ColumnDefinition>
+                                                <ColumnDefinition Width="Auto"></ColumnDefinition>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Name="ChatWithTextBlock" 
+                                                HorizontalAlignment="Left" VerticalAlignment="Center" 
+                                                Margin="5"
+                                                Foreground="#D7D9CE"> Chat </TextBlock>
+                                        <Border Grid.Column="1" Name="TopAvatarImage" HorizontalAlignment="Center"/>
+                                        
+                                        <TextBlock Grid.Column="2" Foreground="#D7D9CE" 
+                                                   HorizontalAlignment="Right" 
+                                                   VerticalAlignment="Center" Margin="5"> Online : 10 🟢</TextBlock>
+                                </Grid>
+                                
+                                <ScrollViewer Grid.Row="1">
+                                        <DockPanel>
+                                                <StackPanel Name="MessagesStackPanel" Orientation="Vertical" Margin="10">
+                                                        <!-- Messages -->
+                                                </StackPanel>
+                                        </DockPanel>
+                                </ScrollViewer>
+                                
+                                <!-- Панель ввода с Git-командами -->
+                                <Grid Grid.Row="3" Background="#D7D9CE">
+                                        <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Button Grid.Column="0" Content="📎" Background="#119DA4" Margin="10"/>
+                                        <Button Grid.Column="1" Content="Code" Background="#119DA4" Margin="10" Click="GetMessageTest"/>
+                                        <TextBox Grid.Column="2" Name="MessageInput" 
+                                                 Watermark="message..."
+                                                 Margin="10"
+                                                 Background="#FFFFFF"
+                                                 Foreground="#0C7489"/>
+                                        <Button Grid.Column="3" Content="➤" Foreground="Black" Background="#119DA4" Margin="10" Click="SendMessage"/>
+                                </Grid>
+                        </Grid>
+                        <StackPanel Grid.Column="1" Grid.Row="1" Name="PrivateChatsStackPanel" Background="#FFFFFF" IsVisible="True">
+                                <!-- списек чатов -->
+                        </StackPanel>
+                </Grid>
+        </Grid>
+</Window>

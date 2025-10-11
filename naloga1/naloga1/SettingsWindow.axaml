@@ -1,0 +1,19 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="naloga1.SettingsWindow"
+        Title="New Chat"
+        Width="400"
+        Height="300">
+    <StackPanel Margin="10">
+        <TextBox Name="UserNameTextBox" Watermark="Name..."
+                 Margin="0,5,0,0"></TextBox>
+        <TextBox Name="UserColorTextBox" Watermark="Pick color..."
+                 Margin="0,5,0,0"></TextBox>
+        <TextBox Name="UserAvatarURLTextBox" Watermark="Avatar URL..."
+                 Margin="0,5,0,0"></TextBox>
+        <Button Content="Close" Click="CloseWindow"
+                Margin="0,5,0,0"/>
+        <Button Content="Confirm" Click="CreateUser"
+                Margin="0,5,0,0"/>
+    </StackPanel>
+</Window>
