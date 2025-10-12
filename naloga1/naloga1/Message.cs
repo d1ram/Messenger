@@ -5,41 +5,6 @@ using Avalonia.Media;
 
 namespace naloga1
 {
-    public class User
-    {
-        public string Nickname { get; set; } = string.Empty;
-        public SolidColorBrush BorderColor { get; set; } = new SolidColorBrush(Colors.Gray);
-        public string AvatarUrl { get; set; }
-        public bool IsMe { get; set; }
-        public ObservableCollection<int> ChatIDs { get; set; }
-        public event Action UserCreated;
-        public event Action<int> ChatAdded;
-
-        public User(string nickname, SolidColorBrush borderColor, string avatarUrl, bool isMe = false)
-        {
-            Nickname = nickname;
-            BorderColor = borderColor;
-            AvatarUrl = avatarUrl;
-            IsMe = isMe;
-            ChatIDs = new ObservableCollection<int>();
-            UserCreated?.Invoke();
-        }
-
-        public User()
-        {
-            IsMe = false;
-            AvatarUrl = string.Empty;
-            ChatIDs = new ObservableCollection<int>();
-            UserCreated?.Invoke();
-        }
-
-        public void AddChatToUser(int ChatID)
-        {
-            ChatIDs.Add(ChatID);
-            ChatAdded.Invoke(ChatID);
-        }
-    }
-
     public abstract class Message
     {
         public User Sender { get; set; }

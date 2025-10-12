@@ -1,8 +1,9 @@
 using System.Collections.Generic;
+using System.Linq;
 
 namespace naloga1;
 
-public interface Chat
+public interface IChat
 {
     IReadOnlyCollection<Message> Messages { get;}
     int ID { get; }
@@ -11,19 +12,25 @@ public interface Chat
     void ClearMessages();
 }
 
-public class PrivateChat : Chat
+public class PrivateChat : IChat
 {
-    public User Companion { get; set; }
+    public List<User> Participants { get; set; } = new();
     private List<Message> _messages { get; set; }
     public IReadOnlyCollection<Message> Messages => _messages.AsReadOnly();
     public int ID { get; private set; }
     public string Avatar { get; set; }
-    public PrivateChat(User companion, int ID) 
+    public PrivateChat(User user1, User user2, int id)
     {
-        Companion = companion;
+        Participants = new List<User>();
+        Participants.AddRange(user1, user2);
         _messages = new List<Message>();
-        Avatar = null;
-        this.ID = ID;
+        Avatar = user2.AvatarUrl;
+        ID = id;
+
+        foreach (var user in Participants)
+        {
+            user.AddChatToUser(ID);
+        }
     }
 
     public void AddMessage(Message message)
@@ -31,13 +38,26 @@ public class PrivateChat : Chat
         _messages.Add(message);
     }
 
+    public User GetCompanion(User user)
+    {
+        return Participants.FirstOrDefault(p => p.ID != user.ID);
+    }
+
     public void ClearMessages()
     {
         _messages.Clear();
     }
+
+    ~PrivateChat()
+    {
+        foreach (var user in Participants)
+        {
+            user.RemoveChatFromUser(ID);
+        }
+    }
 }
 
-public class GroupChat : Chat
+public class GroupChat : IChat
 {
     private List<Message> _messages { get; set; }
     public IReadOnlyCollection<Message> Messages => _messages.AsReadOnly();

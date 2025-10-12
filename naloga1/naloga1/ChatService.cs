@@ -7,10 +7,8 @@ namespace naloga1;
 
 public class ChatService
 {
-    private readonly UserService _userService;
+    private UserService _userService { get; }
     private int _nextChatId = 1;
-    
-    public ObservableCollection<PrivateChat> Chats { get; } = new();
     public event Action<PrivateChat> ChatCreated;
     public event Action<PrivateChat> ChatRemoved;
     public event Action<PrivateChat> ChatOpened;
@@ -19,36 +17,32 @@ public class ChatService
     {
         _userService = userService;
     }
-    
-    public void CreatePrivateChat(string userName, string color, string avatarUrl)
-    {
-        var newUser = CreateUser(userName, color, avatarUrl);
-        var chat = new PrivateChat(newUser, _nextChatId++);
-        
-        Chats.Add(chat);
-        ChatCreated?.Invoke(chat);
-    }
-    
     public void CreatePrivateChat(User user)
     {
-        var chat = new PrivateChat(user, _nextChatId++);
-        Chats.Add(chat);
+        var chat = new PrivateChat(_userService.CurrentUser, user, _nextChatId++);
+        App.ChatContainer.AddChat(chat.ID, chat);
+        ChatCreated?.Invoke(chat);
+    }
+    public void CreatePrivateChat(User user1, User user2)
+    {
+        var chat = new PrivateChat(user1, user2, _nextChatId++);
+        App.ChatContainer.AddChat(chat.ID, chat);
         ChatCreated?.Invoke(chat);
     }
     
     public void RemoveChat(int chatId)
     {
-        var chat = Chats.FirstOrDefault(c => c.ID == chatId);
-        if (chat != null)
+        var chat = App.ChatContainer.Chats.FirstOrDefault(c => c.Key == chatId);
+        if (chat.Value != null)
         {
-            Chats.Remove(chat);
-            ChatRemoved?.Invoke(chat);
+            App.ChatContainer.Chats.Remove(chatId);
+            ChatRemoved?.Invoke(chat.Value);
         }
     }
     
     public PrivateChat GetChat(int chatId)
     {
-        return Chats.FirstOrDefault(c => c.ID == chatId);
+        return App.ChatContainer.Chats.FirstOrDefault(c => c.Key == chatId).Value;
     }
     
     public void OpenChat(int chatId)
@@ -85,18 +79,6 @@ public class ChatService
         {
             var message = new CodeMessage(sender, code, language, chatId);
             chat.AddMessage(message);
-        }
-    }
-    
-    private User CreateUser(string userName, string color, string avatarUrl)
-    {
-        try
-        {
-            return new User(userName, SolidColorBrush.Parse(color), avatarUrl);
-        }
-        catch
-        {
-            return new User(userName, new SolidColorBrush(Colors.ForestGreen), avatarUrl);
         }
     }
 }

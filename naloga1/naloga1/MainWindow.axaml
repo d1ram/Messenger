@@ -52,12 +52,10 @@
             
                         <!-- Боковая панель с репозиториями -->
                         <DockPanel Grid.Row="1" Name="LeftDockPanel"  DockPanel.Dock="Left" Width="250" Background="#0C7489" IsVisible="True">
-                                <Button Content="New chat 🗒" DockPanel.Dock="Bottom" Height="30" Margin="5" Background="#D7D9CE" Foreground="#119DA4" Click="OpenSettingsWindow_Click"> </Button>
+                                <Button Content="New chat 🗒" Name="ButtonNewChat" DockPanel.Dock="Bottom" Height="30" Margin="5" Background="#D7D9CE" Foreground="#119DA4" Click="OpenSettingsWindow_Click" IsVisible="false"> </Button>
                                 <TreeView>
                                         <TreeViewItem Header="Chats" Foreground="#D7D9CE">
                                                 <TreeViewItem Header="Private chats 👤" Foreground="#D7D9CE" PointerPressed="OpenListOfPrivateChats"/>
-                                                <TreeViewItem Header="Command Chats 👥" Foreground="#D7D9CE"/>
-                                                <TreeViewItem Header="Project Channels  📁" Foreground="#D7D9CE"/>
                                         </TreeViewItem>
                                 </TreeView> 
                         </DockPanel>
@@ -85,7 +83,7 @@
                                         
                                         <TextBlock Grid.Column="2" Foreground="#D7D9CE" 
                                                    HorizontalAlignment="Right" 
-                                                   VerticalAlignment="Center" Margin="5"> Online : 10 🟢</TextBlock>
+                                                   VerticalAlignment="Center" Margin="5"> Online : 1 🟢</TextBlock>
                                 </Grid>
                                 
                                 <ScrollViewer Grid.Row="1">

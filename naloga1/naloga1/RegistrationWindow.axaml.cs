@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using Avalonia.Media;
 
 namespace naloga1;
 
@@ -13,11 +14,22 @@ public partial class RegistrationWindow : Window
     {
         Close();
     }
-
-    private void CreateUser(object? sender, RoutedEventArgs e)
+    private void RegisterUser(object? sender, RoutedEventArgs e)
     {
-        var newUser = MainWindow.CreateUser(UserNameTextBox.Text, UserColorTextBox.Text, UserAvatarURLTextBox.Text, true);
-        App.UserService.RegisterUser(newUser);
+        App.UserService.CreateUser(UserNameTextBox.Text, SolidColorBrush.Parse(UserColorTextBox.Text), UserAvatarURLTextBox.Text);
+        App.UserService.RegisterUser(App.UserService.GetUser(UserNameTextBox.Text));
         Close();
+    }
+    private void Login(object? sender, RoutedEventArgs e)
+    {
+        if (App.UserService.Login(UserNameTextBox.Text))
+        {
+            Close();
+        }
+        else
+        {
+            StatusTextBlock.Text = "Incorect Data";
+            StatusTextBlock.Foreground = new SolidColorBrush(Colors.Firebrick);
+        }
     }
 }

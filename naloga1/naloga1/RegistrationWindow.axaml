@@ -2,12 +2,12 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:Class="naloga1.RegistrationWindow"
         Title="Registration"
-        Width="600"
-        Height="600"
+        Width="300"
+        Height="300"
         Background="#0C7489">
-    <StackPanel Margin="10">
-        <Grid Width="400" Height="400">
+        <Grid>
             <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"></RowDefinition>
                 <RowDefinition Height="Auto"></RowDefinition>
                 <RowDefinition Height="Auto"></RowDefinition>
                 <RowDefinition Height="Auto"></RowDefinition>
@@ -25,10 +25,16 @@
                     Margin="0,5,0,0"
                     HorizontalAlignment="Left"
                     Click="Close"/>
+            <Button Grid.Row="4" Content="Login"
+                    Margin="0,5,0,0"
+                    HorizontalAlignment="Center"
+                    Click="Login"/>
             <Button Grid.Row="4" Content="Confirm"
                     HorizontalAlignment="Right"
                     Margin="0,5,0,0"
-                    Click="CreateUser"/>
+                    Click="RegisterUser"/>
+            <TextBlock Grid.Row="5" Name="StatusTextBlock"
+                       HorizontalAlignment="Center"
+                       Foreground="AliceBlue"> Please enter your data. </TextBlock>
         </Grid>
-    </StackPanel>
 </Window>
