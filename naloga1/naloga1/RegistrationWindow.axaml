@@ -1,0 +1,34 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="naloga1.RegistrationWindow"
+        Title="Registration"
+        Width="600"
+        Height="600"
+        Background="#0C7489">
+    <StackPanel Margin="10">
+        <Grid Width="400" Height="400">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"></RowDefinition>
+                <RowDefinition Height="Auto"></RowDefinition>
+                <RowDefinition Height="Auto"></RowDefinition>
+                <RowDefinition Height="Auto"></RowDefinition>
+                <RowDefinition Height="Auto"></RowDefinition>
+            </Grid.RowDefinitions>
+            <TextBlock Foreground="#FFFFFF"> </TextBlock>
+            <TextBox Grid.Row="1" Name="UserNameTextBox" Watermark="Your Name"
+                     Margin="0,5,0,0"></TextBox>
+            <TextBox Grid.Row="2" Name="UserColorTextBox" Watermark="Pick color"
+                     Margin="0,5,0,0"></TextBox>
+            <TextBox Grid.Row="3" Name="UserAvatarURLTextBox" Watermark="Avatar URL"
+                     Margin="0,5,0,0"></TextBox>
+            <Button Grid.Row="4" Content="Close"
+                    Margin="0,5,0,0"
+                    HorizontalAlignment="Left"
+                    Click="Close"/>
+            <Button Grid.Row="4" Content="Confirm"
+                    HorizontalAlignment="Right"
+                    Margin="0,5,0,0"
+                    Click="CreateUser"/>
+        </Grid>
+    </StackPanel>
+</Window>

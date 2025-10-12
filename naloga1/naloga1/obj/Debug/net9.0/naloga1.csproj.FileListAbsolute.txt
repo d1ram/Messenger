@@ -71,3 +71,4 @@
 /Users/ivanpochinok/2 letnik/1 semestr/UPORABNIŠKI VMESNIKI/naloga1/naloga1/naloga1/obj/Debug/net9.0/naloga1.pdb
 /Users/ivanpochinok/2 letnik/1 semestr/UPORABNIŠKI VMESNIKI/naloga1/naloga1/naloga1/obj/Debug/net9.0/naloga1.genruntimeconfig.cache
 /Users/ivanpochinok/2 letnik/1 semestr/UPORABNIŠKI VMESNIKI/naloga1/naloga1/naloga1/obj/Debug/net9.0/ref/naloga1.dll
+/Users/ivanpochinok/2 letnik/1 semestr/UPORABNIŠKI VMESNIKI/naloga1/naloga1/naloga1/obj/Debug/net9.0/naloga1.sourcelink.json

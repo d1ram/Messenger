@@ -34,9 +34,8 @@ public partial class SettingsWindow : Window
     }
     private void CreateUser(object? sender, RoutedEventArgs e)
     {
-        var newUser = new User(UserNameTextBox.Text, SolidColorBrush.Parse(UserColorTextBox.Text), UserAvatarURLTextBox.Text);
-        MainWindow.listOfChats.Add(MainWindow.ChatID, new PrivateChat(newUser, MainWindow.ChatID));
-        MainWindow.ChatID++;
+        var newUser = MainWindow.CreateUser(UserNameTextBox.Text, UserColorTextBox.Text, UserAvatarURLTextBox.Text);
+        App.ChatService.CreatePrivateChat(newUser);
         Close();
     }
 }

@@ -1,51 +1,96 @@
 using System;
-using System.Collections;
-using System.Collections.Generic;
-using System.Collections.ObjectModel;
 using System.IO;
-using System.Linq;
 using System.Net.Http;
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Data.Converters;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
-using static naloga1.User;
-using static naloga1.Message;
-
+using Avalonia.Threading;
 
 namespace naloga1;
 
 public partial class MainWindow : Window
 {
     private User You;
-    public static ObservableDictionary<int, PrivateChat> listOfChats;
-    public static int ChatID;
-    private KeyValuePair<int, PrivateChat> OpenedChat;
+    private PrivateChat _openedChat;
     
     public MainWindow()
     {
         InitializeComponent();
         InitializeAppTest();
     }
-
     public void InitializeAppTest()
     {
-        You = new User();
-        You.Nickname = "You";
-        You.IsMe = true;
-        You.AvatarUrl = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT_F3VeFCafw_EKYMTrxGhZW6-QI0fxusvecw&s";
-        You.BorderColor = new SolidColorBrush(Colors.DeepSkyBlue);
-
-        listOfChats = new ObservableDictionary<int, PrivateChat>();
-
-        listOfChats.DictionaryChanged += () => ShowChats();
+        App.UserService.UserChanged += user => OnUserChanged(user);
+        App.ChatService.ChatCreated += chat => OnChatCreated(chat);
+        App.ChatService.ChatOpened += chat => OnChatOpened(chat);
+        App.ChatService.ChatRemoved += chat => OnChatRemoved(chat);
+        
+        if (App.UserService.CurrentUser != null)
+        {
+            OnUserChanged(App.UserService.CurrentUser);
+        }
     }
-    public void CreateTestUsers()
+    public void OnUserChanged(User user)
+    {
+        Dispatcher.UIThread.Post(() =>
+        {
+            You = user;
+            AccountNameTextButton.Content = You.Nickname;
+            var newImage = new Image();
+            LoadAvatar(newImage, You.AvatarUrl, You.BorderColor);
+            
+            AccountAvatarBorder.Child = newImage;
+            CreateTestUsers();
+            ShowChats();
+        });
+    }
+
+    public void OnChatCreated(PrivateChat chat)
+    {
+        Dispatcher.UIThread.Post(() =>
+        {
+            ShowChats();
+        });
+    }
+    private void OnChatOpened(PrivateChat chat)
+    {
+        Dispatcher.UIThread.Post(() =>
+        {
+            OpenChat(chat);
+        });
+    }
+    public void OnChatRemoved(PrivateChat chat)
+    {
+        Dispatcher.UIThread.Post(() =>
+        {
+            ShowChats();
+
+            if (_openedChat?.ID == chat.ID)
+            {
+                CloseChat();
+            }
+        });
+    }
+    private void CloseChat()
+    {
+        _openListOfPrivateChats();
+        _openedChat = null;
+    }
+    public void OpenRegistration()
+    {
+        var registrationWindow = new RegistrationWindow();
+        registrationWindow.Show();
+    }
+    private void Registration_OnClick(object? sender, RoutedEventArgs e)
+    {
+        OpenRegistration();
+    }
+    public void CreateTestUsers() // TEST FUNCTION
     {
         User Pisulkin;
         Pisulkin = new User();
@@ -53,8 +98,7 @@ public partial class MainWindow : Window
         Pisulkin.BorderColor = new SolidColorBrush(Colors.Fuchsia);
         Pisulkin.AvatarUrl = "https://st4.depositphotos.com/3584053/21809/i/1600/depositphotos_218097352-stock-photo-african-peoples-beauty-concept-macho.jpg";
         
-        listOfChats.Add(ChatID, new PrivateChat(Pisulkin, ChatID));
-        ChatID++;
+        App.ChatService.CreatePrivateChat(Pisulkin);
         
         User Kakashkin;
         Kakashkin = new User();
@@ -62,76 +106,91 @@ public partial class MainWindow : Window
         Kakashkin.BorderColor = new SolidColorBrush(Colors.Firebrick);
         Kakashkin.AvatarUrl = "https://cdn.weasyl.com/static/media/c8/c2/c7/c8c2c7ac23c2b0e546e75af3417d16f12f7af7cb2be79958f8791e27746ea788.png";
         
-        listOfChats.Add(ChatID, new PrivateChat(Kakashkin, ChatID));
-        ChatID++;
+        App.ChatService.CreatePrivateChat(Kakashkin);
+
+        var d = 20;
+        // You = new User();
+        // You.Nickname = "You";
+        // You.AvatarUrl = "https://cdn.weasyl.com/static/media/c8/c2/c7/c8c2c7ac23c2b0e546e75af3417d16f12f7af7cb2be79958f8791e27746ea788.png";
+        // You.BorderColor = SolidColorBrush.Parse("Green");
+        // You.IsMe = true;
+    }
+    public static User CreateUser(string userNickName, string color, string avatarURL, bool isMe = false)
+    {
+        var newUser = new User();
+        try
+        {
+            newUser = new User(userNickName, SolidColorBrush.Parse(color),
+                avatarURL);
+        }
+        catch (Exception er)
+        {
+            newUser = new User(userNickName, new SolidColorBrush(Colors.ForestGreen),
+                avatarURL);
+        }
+
+        newUser.IsMe = isMe;
+        return newUser;
     }
     public void ShowChats()
     {
         PrivateChatsStackPanel.Children.Clear();
-        foreach (var chat in listOfChats)
+        foreach (var chat in App.ChatService.Chats)
         {
-            var ChatBorder = new Border
+            var chatBorder = new Border
             {
                 Margin = new Thickness(10),
-                BorderBrush = chat.Value.Companion.BorderColor,
+                BorderBrush = chat.Companion.BorderColor,
                 BorderThickness = new Thickness(2),
                 Height = 50,
-                Name = chat.Key.ToString(), 
+                Name = chat.ToString(), 
                 Child = new TextBlock
                 {
                     VerticalAlignment = VerticalAlignment.Center,
                     Margin = new Thickness(10),
-                    Text = "Chat with " + chat.Value.Companion.Nickname 
+                    Text = "Chat with " + chat.Companion.Nickname 
                 },
             };
-            var chatId = chat.Key;
-            var chatData = chat.Value;
-
-            ChatBorder.PointerPressed += (sender, e) => FindChat(chatId);
             
-            PrivateChatsStackPanel.Children.Add(ChatBorder);
+            chatBorder.PointerPressed += (sender, e) => App.ChatService.OpenChat(chat.ID);
+            
+            PrivateChatsStackPanel.Children.Add(chatBorder);
         }
     }
-    private void FindChat(int chatID)
+    private void OpenChat(PrivateChat chat)
     {
-        foreach (var chat in listOfChats)
-        {
-            if (chat.Key == chatID)
-            {
-                OpenedChat = chat;
-                OpenChat();
-            }
-        }
-    }
-
-    private void OpenChat()
-    {
+        CurrentStateTextBlock.Text = "Openning chat...";
+        _openedChat = chat;
         PrivateChatsStackPanel.IsVisible = false;
         ChatGrid.IsVisible = true;
 
-        foreach (var message in OpenedChat.Value.messages)
+        foreach (var message in chat.Messages)
         {
             MessagesStackPanel.Children.Add(CreateMessageUI(message));
         }
         
-        TopAvatarImage.Child = CreateAvatar(OpenedChat.Value.Companion, 30, 30);
-        ChatWithTextBlock.Text = "Chat with " + OpenedChat.Value.Companion.Nickname;
+        TopAvatarImage.Child = CreateAvatar(chat.Companion, 30, 30);
+        ChatWithTextBlock.Text = "Chat with " + chat.Companion.Nickname;
+        
+        CurrentStateTextBlock.Text = "Chat Opened!";
     }
-
     private void OpenSettingsWindow_Click(object sender, RoutedEventArgs e)
     {
         var settingsWindow = new SettingsWindow();
         settingsWindow.Show();
     }
-
     private void OpenListOfPrivateChats(object? sender, PointerPressedEventArgs e)
+    {
+        _openListOfPrivateChats();
+    }
+
+    private void _openListOfPrivateChats()
     {
         PrivateChatsStackPanel.IsVisible = true;
         ChatGrid.IsVisible = false;
 
         MessagesStackPanel.Children.Clear();
     }
-
     private void ToggleButton_Click(object? sender, RoutedEventArgs e)
     {
         LeftDockPanel.IsVisible = !LeftDockPanel.IsVisible;
@@ -139,16 +198,32 @@ public partial class MainWindow : Window
     }
     private void SendMessage(object? sender, RoutedEventArgs e)
     {
-        var message = new TextMessage(You, MessageInput.Text, 1);
-        MessagesStackPanel.Children.Add(CreateMessageUI(message));
-        OpenedChat.Value.messages.Add(message);
-        MessageInput.Clear();
+        if (sender is Button button)
+        {
+            var action = button.Tag as string;
+
+            switch (action)
+            {
+                case "SendTextMessage":
+                    var textMessage = new TextMessage(You, MessageInput.Text, 1);
+                    MessagesStackPanel.Children.Add(CreateMessageUI(textMessage));
+                    App.ChatService.SendTextMessage(_openedChat.ID, textMessage);
+                    MessageInput.Clear();
+                    break;
+                case "SendCodeMessage":
+                    var codeMessage = new CodeMessage(You, MessageInput.Text, "C#", 1); // <-- LANGUAGE заглушка пока что
+                    MessagesStackPanel.Children.Add(CreateMessageUI(codeMessage));
+                    App.ChatService.SendTextMessage(_openedChat.ID, codeMessage);
+                    MessageInput.Clear();
+                    break;
+            }
+        }
     }
     private void GetMessageTest(object? sender, RoutedEventArgs e)
     {
-        var message = new TextMessage(OpenedChat.Value.Companion, MessageInput.Text, 1);
-        MessagesStackPanel.Children.Add(CreateMessageUI(message));
-        OpenedChat.Value.messages.Add(message);
+        var message = new TextMessage(_openedChat.Companion, MessageInput.Text, 1);
+        MessagesStackPanel.Children.Add(CreateMessageUI(message)); // <-- здесь будет логика получения сообщения
+        App.ChatService.SendTextMessage(_openedChat.ID, message);
         MessageInput.Clear();
     }
     private StackPanel CreateMessageUI(Message message)
@@ -168,7 +243,7 @@ public partial class MainWindow : Window
         var content = message switch
         {
             TextMessage textMsg => CreateTextMessageContent(textMsg),
-            // CodeMessage codeMsg => CreateCodeMessageContent(codeMsg)
+            CodeMessage codeMsg => CreateCodeMessageContent(codeMsg)
         };
 
         messageContainer.Children.Add(content);
@@ -182,14 +257,14 @@ public partial class MainWindow : Window
     private Border CreateAvatar(User user, int width = 40, int height = 40)
     {
         var avatarImage = new Image();
-        LoadAvatar(avatarImage, user.AvatarUrl);
+        LoadAvatar(avatarImage, user.AvatarUrl, user.BorderColor);
 
         return new Border
         {
             Width = width,
             Height = height,
-            VerticalAlignment = VerticalAlignment.Top,
-            Margin = new Thickness(0, 0, 5, 0),
+            VerticalAlignment = VerticalAlignment.Center,
+            Margin = new Thickness(5, 0, 5, 0),
             CornerRadius = new CornerRadius(20),
             ClipToBounds = true,
             Child = avatarImage
@@ -237,7 +312,58 @@ public partial class MainWindow : Window
             }
         };
     }
-    private async void LoadAvatar(Image avatar,string RequestURL)
+    private Border CreateCodeMessageContent(CodeMessage message)
+    {
+        return new Border
+        {
+            HorizontalAlignment = (message.Sender.IsMe ? HorizontalAlignment.Right : HorizontalAlignment.Left) ,
+            Background = new SolidColorBrush(Colors.LightGray),
+            BorderBrush = message.Sender.BorderColor,
+            BorderThickness = new Thickness(1),
+            CornerRadius = new CornerRadius(5),
+            Padding = new Thickness(5),
+            Margin = new Thickness(0,5,0,0),
+            MaxWidth = 400,
+
+            Child = new StackPanel
+            {
+                Children =
+                {
+                    new TextBlock 
+                    { 
+                        Text = $"📝 {message.Language.ToUpper()} • {message.Sender.Nickname}",
+                        FontWeight = FontWeight.Bold,
+                        FontSize = 12,
+                        Foreground = message.Sender.BorderColor
+                    },
+                    new Border
+                    {
+                        Background = new SolidColorBrush(Colors.White),
+                        BorderThickness = new Thickness(1),
+                        BorderBrush = new SolidColorBrush(Colors.LightGray),
+                        Padding = new Thickness(8),
+                        Margin = new Thickness(0, 5, 0, 0),
+                        Child = new TextBlock
+                        {
+                            Text = message.CodeText,
+                            FontFamily = new FontFamily("Consolas"),
+                            FontSize = 12,
+                            TextWrapping = TextWrapping.Wrap
+                        }
+                    },
+                    new TextBlock
+                    {
+                        Text = message.Time.ToString("HH:mm"),
+                        FontSize = 10,
+                        Foreground = new SolidColorBrush(Colors.Gray),
+                        HorizontalAlignment = HorizontalAlignment.Right,
+                        Margin = new Thickness(0, 5, 0, 0)
+                    }
+                }
+            }
+        };
+    }
+    private async void LoadAvatar(Image avatar,string RequestURL, SolidColorBrush placeholderColor = null)
     {
         try
         {
@@ -249,7 +375,7 @@ public partial class MainWindow : Window
         catch (Exception ex)
         {
             // Запасной вариант - цветной прямоугольник
-            avatar.Source = CreatePlaceholderImage(40, 40, Colors.LightGray);
+            avatar.Source = CreatePlaceholderImage(40, 40, (placeholderColor == null ? Colors.DodgerBlue : placeholderColor.Color));
         }
     }
     private Bitmap CreatePlaceholderImage(int width, int height, Color color)
@@ -259,7 +385,24 @@ public partial class MainWindow : Window
             new Vector(96, 96), 
             PixelFormat.Bgra8888);
     
-        using (var lockContext = writeableBitmap.Lock()) {}
+        using (var lockContext = writeableBitmap.Lock())
+        {
+            // Создаем массив пикселей
+            var pixels = new byte[width * height * 4];
+        
+            // Заполняем массив цветом
+            for (int i = 0; i < pixels.Length; i += 4)
+            {
+                pixels[i] = color.B;     // Blue
+                pixels[i + 1] = color.G; // Green
+                pixels[i + 2] = color.R; // Red
+                pixels[i + 3] = color.A; // Alpha
+            }
+        
+            // Копируем массив в bitmap
+            System.Runtime.InteropServices.Marshal.Copy(
+                pixels, 0, lockContext.Address, pixels.Length);
+        }
     
         return writeableBitmap;
     }

@@ -4,38 +4,60 @@ namespace naloga1;
 
 public interface Chat
 {
-    public List<Message> messages { get; set; }
+    IReadOnlyCollection<Message> Messages { get;}
+    int ID { get; }
 
-    public int ID { get; set; }
+    void AddMessage(Message message);
+    void ClearMessages();
 }
 
 public class PrivateChat : Chat
 {
     public User Companion { get; set; }
-    public List<Message> messages { get; set; }
-    public int ID { get; set; }
-
+    private List<Message> _messages { get; set; }
+    public IReadOnlyCollection<Message> Messages => _messages.AsReadOnly();
+    public int ID { get; private set; }
     public string Avatar { get; set; }
-
     public PrivateChat(User companion, int ID) 
     {
         Companion = companion;
-        messages = new List<Message>();
+        _messages = new List<Message>();
         Avatar = null;
-        ID = ID;
+        this.ID = ID;
+    }
+
+    public void AddMessage(Message message)
+    {
+        _messages.Add(message);
+    }
+
+    public void ClearMessages()
+    {
+        _messages.Clear();
     }
 }
 
 public class GroupChat : Chat
 {
-    public List<Message> messages { get; set; }
+    private List<Message> _messages { get; set; }
+    public IReadOnlyCollection<Message> Messages => _messages.AsReadOnly();
     public List<User> Companions { get; set; }
-    public int ID { get; set; }
+    public int ID { get; private set; }
 
     public GroupChat(List<User> companions, int ID) 
     {
         Companions = companions;
-        messages = new List<Message>();
+        _messages = new List<Message>();
         ID = ID;
+    }
+    
+    public void AddMessage(Message message)
+    {
+        _messages.Add(message);
+    }
+
+    public void ClearMessages()
+    {
+        _messages.Clear();
     }
 }

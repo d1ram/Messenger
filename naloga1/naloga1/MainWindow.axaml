@@ -11,11 +11,12 @@
         <Grid>
                 <Grid.RowDefinitions>
                         <RowDefinition Height="40"/> <!-- Top bar -->
-                        <RowDefinition Height="*"/> <!-- Content -->
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="20"></RowDefinition><!-- Content -->
                 </Grid.RowDefinitions>
                 
-                
-                <Grid DockPanel.Dock="Top" Background="#222222"> <!--TOP-->
+                <!--TOP-->
+                <Grid DockPanel.Dock="Top" Background="#222222"> 
                         <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto"></ColumnDefinition>
                                 <ColumnDefinition Width="Auto"></ColumnDefinition>
@@ -32,11 +33,15 @@
                        
                         <TextBox Grid.Column="2" HorizontalAlignment="Center"
                                  Foreground="#FFFFFF" Background="Transparent"
-                                 Watermark="Search..."> </TextBox> 
-                        <Button Grid.Column="4" Content="N" HorizontalAlignment="Right"
-                                Foreground="#FFFFFF" Background="Transparent"/>
-                        <Button Grid.Column="5" Content="d1ram" HorizontalAlignment="Right" 
-                                Foreground="#FFFFFF" Background="Transparent"/>
+                                 Watermark="Search..."
+                                 Margin="5"> </TextBox> 
+                        <Border Grid.Column="4" Name="AccountAvatarBorder" Width="30" Height="30" HorizontalAlignment="Right"
+                                Background="Transparent"
+                                Margin="0,0,5,0"
+                                CornerRadius="20"
+                                ClipToBounds="True"/>
+                        <Button Grid.Column="5" Name="AccountNameTextButton" Content="Welcome!" HorizontalAlignment="Right" 
+                                Foreground="#FFFFFF" Background="Transparent" Click="Registration_OnClick"/>
                         
                 </Grid> <!--CONTENT-->
                 <Grid Grid.Row="1">
@@ -99,19 +104,24 @@
                                                 <ColumnDefinition Width="*"/>
                                                 <ColumnDefinition Width="Auto"/>
                                         </Grid.ColumnDefinitions>
-                                        <Button Grid.Column="0" Content="📎" Background="#119DA4" Margin="10"/>
-                                        <Button Grid.Column="1" Content="Code" Background="#119DA4" Margin="10" Click="GetMessageTest"/>
+                                        <Button Grid.Column="0" Content="📎" Background="#119DA4" 
+                                                Margin="10"
+                                                Click="GetMessageTest"/>
+                                        <Button Grid.Column="1" Content="Code" Background="#119DA4" 
+                                                Margin="10" Click="SendMessage" Tag="SendCodeMessage"/>
                                         <TextBox Grid.Column="2" Name="MessageInput" 
                                                  Watermark="message..."
                                                  Margin="10"
                                                  Background="#FFFFFF"
                                                  Foreground="#0C7489"/>
-                                        <Button Grid.Column="3" Content="➤" Foreground="Black" Background="#119DA4" Margin="10" Click="SendMessage"/>
+                                        <Button Grid.Column="3" Content="➤" Foreground="Black" Background="#119DA4" Margin="10" Click="SendMessage" Tag="SendTextMessage"/>
                                 </Grid>
                         </Grid>
                         <StackPanel Grid.Column="1" Grid.Row="1" Name="PrivateChatsStackPanel" Background="#FFFFFF" IsVisible="True">
                                 <!-- списек чатов -->
                         </StackPanel>
                 </Grid>
+                <!--панель состояния-->
+                <Border Grid.Row="2" Background="White"> <TextBlock Name="CurrentStateTextBlock" Margin="5,2,0,2" Foreground="#119DA4"> Current state </TextBlock></Border>
         </Grid>
 </Window>

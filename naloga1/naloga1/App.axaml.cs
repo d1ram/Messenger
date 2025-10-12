@@ -6,10 +6,16 @@ namespace naloga1;
 
 public partial class App : Application
 {
+    public static UserService UserService { get; private set; } = new UserService();
+    public static ChatService ChatService { get; private set; }
+    
     public override void Initialize()
     {
         AvaloniaXamlLoader.Load(this);
+        UserService = new UserService();
+        ChatService = new ChatService(UserService);
     }
+    
 
     public override void OnFrameworkInitializationCompleted()
     {
