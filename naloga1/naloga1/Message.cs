@@ -1,7 +1,4 @@
 using System;
-using System.Collections.ObjectModel;
-using Avalonia.Input;
-using Avalonia.Media;
 
 namespace naloga1
 {

@@ -1,5 +1,3 @@
-using System.Collections.Generic;
-
 namespace naloga1;
 
 public class ChatContainer // Имитация сервера

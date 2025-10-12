@@ -49,7 +49,6 @@ public partial class MainWindow : Window
             ButtonNewChat.IsVisible = true;
             
             AccountAvatarBorder.Child = newImage;
-            // CreateTestChatsWithUser();
             ShowChats();
         });
     }
@@ -81,7 +80,7 @@ public partial class MainWindow : Window
     }
     private void CloseChat()
     {
-        _openListOfPrivateChats();
+        OpenListOfPrivateChats(null,null);
         _openedChat = null;
     }
     public void OpenRegistration()
@@ -109,7 +108,7 @@ public partial class MainWindow : Window
     public void CreateTestChatsWithUser()
     {
         App.ChatService.CreatePrivateChat(App.UserService.GetUser("Masturbek")); // Me <-> Timur
-        App.ChatService.CreatePrivateChat(App.UserService.GetUser("Igor")); // Me <-> Timur
+        App.ChatService.CreatePrivateChat(App.UserService.GetUser("Igor")); // Me <-> Igor
         App.ChatService.CreatePrivateChat(App.UserService.GetUser("Malika")); // Me <-> Malika
     }
     public void ShowChats()
@@ -165,11 +164,6 @@ public partial class MainWindow : Window
         settingsWindow.Show();
     }
     private void OpenListOfPrivateChats(object? sender, PointerPressedEventArgs e)
-    {
-        _openListOfPrivateChats();
-    }
-
-    private void _openListOfPrivateChats()
     {
         PrivateChatsStackPanel.IsVisible = true;
         ChatGrid.IsVisible = false;

@@ -1,7 +1,5 @@
 using System;
-using System.Collections.ObjectModel;
 using System.Linq;
-using Avalonia.Media;
 
 namespace naloga1;
 
