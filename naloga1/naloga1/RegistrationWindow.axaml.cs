@@ -17,7 +17,7 @@ public partial class RegistrationWindow : Window
     private void RegisterUser(object? sender, RoutedEventArgs e)
     {
         App.UserService.CreateUser(UserNameTextBox.Text, SolidColorBrush.Parse(UserColorTextBox.Text), UserAvatarURLTextBox.Text);
-        App.UserService.RegisterUser(App.UserService.GetUser(UserNameTextBox.Text));
+        App.UserService.RegisterUser(App.UserService.GetUser(UserNameTextBox.Text)); 
         Close();
     }
     private void Login(object? sender, RoutedEventArgs e)

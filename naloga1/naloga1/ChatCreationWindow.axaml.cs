@@ -7,10 +7,10 @@ using Avalonia.Media;
 
 namespace naloga1;
 
-public partial class SettingsWindow : Window
+public partial class ChatCreationWindow : Window
 {
     private User _selectedUser;
-    public SettingsWindow()
+    public ChatCreationWindow()
     {
         InitializeComponent();
         LoadUsersToTreeView();

@@ -17,7 +17,7 @@ public class UserService
     {
         App.UserDataBase.AddUserToBase(user);
         CurrentUser = user;
-        UserChanged.Invoke(user);
+        UserChanged?.Invoke(user);
     }
 
     public bool Login(string nickName)
@@ -27,7 +27,7 @@ public class UserService
             if (nickName == name.Nickname)
             {
                 CurrentUser = name;
-                UserChanged.Invoke(name);
+                UserChanged?.Invoke(name);
                 return true;
             } 
         }
@@ -66,5 +66,18 @@ public class UserService
         }
 
         return new User();
+    }
+    
+    public void CreateTestUsers() // TEST FUNCTION
+    {
+        App.UserService.CreateUser("Masturbek", new SolidColorBrush(Colors.Fuchsia), "https://st4.depositphotos.com/3584053/21809/i/1600/depositphotos_218097352-stock-photo-african-peoples-beauty-concept-macho.jpg");
+        
+        App.UserService.CreateUser("Igor", new SolidColorBrush(Colors.Firebrick), "https://cdn.weasyl.com/static/media/c8/c2/c7/c8c2c7ac23c2b0e546e75af3417d16f12f7af7cb2be79958f8791e27746ea788.png");
+        
+        App.UserService.CreateUser("Malika", new SolidColorBrush(Colors.Gold), "https://cdn.weasyl.com/static/media/c8/c2/c7/c8c2c7ac23c2b0e546e75af3417d16f12f7af7cb2be79958f8791e27746ea788.png");
+        
+        App.ChatService.CreatePrivateChat(App.UserService.GetUser("Masturbek"), App.UserService.GetUser("Igor")); // Timur <-> Igor
+        App.ChatService.CreatePrivateChat(App.UserService.GetUser("Masturbek"), App.UserService.GetUser("Malika")); // Timur <-> Malika
+        App.ChatService.CreatePrivateChat(App.UserService.GetUser("Malika"), App.UserService.GetUser("Igor")); // Malika <-> Igor
     }
 }

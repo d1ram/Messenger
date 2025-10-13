@@ -2,10 +2,14 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:Class="naloga1.RegistrationWindow"
         Title="Registration"
-        Width="300"
-        Height="300"
-        Background="#0C7489">
-        <Grid>
+        MinWidth="300"
+        MinHeight="300">
+    
+        <Window.Styles>
+                <StyleInclude Source="/Styles/RegistrationWindow.axaml"/>
+        </Window.Styles>
+
+    <Grid Classes="Registration_MainGrid">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"></RowDefinition>
                 <RowDefinition Height="Auto"></RowDefinition>
@@ -14,27 +18,19 @@
                 <RowDefinition Height="Auto"></RowDefinition>
                 <RowDefinition Height="Auto"></RowDefinition>
             </Grid.RowDefinitions>
-            <TextBlock Foreground="#FFFFFF"> </TextBlock>
-            <TextBox Grid.Row="1" Name="UserNameTextBox" Watermark="Your Name"
-                     Margin="0,5,0,0"></TextBox>
-            <TextBox Grid.Row="2" Name="UserColorTextBox" Watermark="Pick color"
-                     Margin="0,5,0,0"></TextBox>
-            <TextBox Grid.Row="3" Name="UserAvatarURLTextBox" Watermark="Avatar URL"
-                     Margin="0,5,0,0"></TextBox>
-            <Button Grid.Row="4" Content="Close"
-                    Margin="0,5,0,0"
+            <TextBox Grid.Row="1" Classes="Registration_MainGrid_UserNameTextBox" Name="UserNameTextBox" Watermark="Your Name"></TextBox>
+            <TextBox Grid.Row="2" Classes="Registration_MainGrid_UserColorTextBox" Name="UserColorTextBox" Watermark="Pick color"></TextBox>
+            <TextBox Grid.Row="3" Classes="Registration_MainGrid_UserAvatarURLTextBox" Name="UserAvatarURLTextBox" Watermark="Avatar URL"></TextBox>
+            <Button Grid.Row="4" Classes="Registration_MainGrid_ButtonClose" Content="Close"
                     HorizontalAlignment="Left"
                     Click="Close"/>
-            <Button Grid.Row="4" Content="Login"
-                    Margin="0,5,0,0"
+            <Button Grid.Row="4" Classes="Registration_MainGrid_ButtonLogin" Content="Login"
                     HorizontalAlignment="Center"
                     Click="Login"/>
-            <Button Grid.Row="4" Content="Confirm"
+            <Button Grid.Row="4" Content="Confirm" Classes="Registration_MainGrid_ButtonConfirm"
                     HorizontalAlignment="Right"
-                    Margin="0,5,0,0"
                     Click="RegisterUser"/>
-            <TextBlock Grid.Row="5" Name="StatusTextBlock"
-                       HorizontalAlignment="Center"
-                       Foreground="AliceBlue"> Please enter your data. </TextBlock>
+            <TextBlock Grid.Row="5" Classes="Registration_MainGrid_StatusTextBlock" Name="StatusTextBlock"
+                       HorizontalAlignment="Center"> Please enter your data. </TextBlock>
         </Grid>
 </Window>

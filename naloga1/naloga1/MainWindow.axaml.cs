@@ -27,19 +27,13 @@ public partial class MainWindow : Window
         App.UserService.UserChanged += user => OnUserChanged(user);
         App.ChatService.ChatOpened += chat => OnChatOpened(chat);
         App.ChatService.ChatRemoved += chat => OnChatRemoved(chat);
-        
-        if (App.UserService.CurrentUser != null)
-        {
-            OnUserChanged(App.UserService.CurrentUser);
-        }
-        
-        CreateTestUsers();
     }
     public void OnUserChanged(User user)
     {
         Dispatcher.UIThread.Post(() =>
         {
             You = user;
+            _openListOfPrivateChats();
             AccountNameTextButton.Content = You.Nickname;
             var newImage = new Image();
             LoadAvatar(newImage, You.AvatarUrl, You.BorderColor);
@@ -80,7 +74,7 @@ public partial class MainWindow : Window
     }
     private void CloseChat()
     {
-        OpenListOfPrivateChats(null,null);
+        _openListOfPrivateChats();
         _openedChat = null;
     }
     public void OpenRegistration()
@@ -92,19 +86,6 @@ public partial class MainWindow : Window
     {
         OpenRegistration();
     }
-    public void CreateTestUsers() // TEST FUNCTION
-    {
-        App.UserService.CreateUser("Masturbek", new SolidColorBrush(Colors.Fuchsia), "https://st4.depositphotos.com/3584053/21809/i/1600/depositphotos_218097352-stock-photo-african-peoples-beauty-concept-macho.jpg");
-        
-        App.UserService.CreateUser("Igor", new SolidColorBrush(Colors.Firebrick), "https://cdn.weasyl.com/static/media/c8/c2/c7/c8c2c7ac23c2b0e546e75af3417d16f12f7af7cb2be79958f8791e27746ea788.png");
-        
-        App.UserService.CreateUser("Malika", new SolidColorBrush(Colors.Gold), "https://cdn.weasyl.com/static/media/c8/c2/c7/c8c2c7ac23c2b0e546e75af3417d16f12f7af7cb2be79958f8791e27746ea788.png");
-        
-        App.ChatService.CreatePrivateChat(App.UserService.GetUser("Masturbek"), App.UserService.GetUser("Igor")); // Timur <-> Igor
-        App.ChatService.CreatePrivateChat(App.UserService.GetUser("Masturbek"), App.UserService.GetUser("Malika")); // Timur <-> Malika
-        App.ChatService.CreatePrivateChat(App.UserService.GetUser("Malika"), App.UserService.GetUser("Igor")); // Malika <-> Igor
-    }
-
     public void CreateTestChatsWithUser()
     {
         App.ChatService.CreatePrivateChat(App.UserService.GetUser("Masturbek")); // Me <-> Timur
@@ -120,7 +101,7 @@ public partial class MainWindow : Window
             {
                 var chat = chatKeyPair.Value;
                 
-                var chatBorder = new Border
+                var chatBorder = new Border // Список чатов BORDER
                 {
                     Margin = new Thickness(10),
                     BorderBrush = chat.GetCompanion(You).BorderColor,
@@ -143,7 +124,7 @@ public partial class MainWindow : Window
     }
     private void OpenChat(PrivateChat chat)
     {
-        CurrentStateTextBlock.Text = "Openning chat...";
+        // CurrentStateTextBlock.Text = "Openning chat...";
         _openedChat = chat;
         PrivateChatsStackPanel.IsVisible = false;
         ChatGrid.IsVisible = true;
@@ -154,21 +135,26 @@ public partial class MainWindow : Window
         }
         
         TopAvatarImage.Child = CreateAvatar(chat.GetCompanion(You), 30, 30);
-        ChatWithTextBlock.Text = "Chat with " + chat.GetCompanion(You).Nickname;
+        ChatWithTextBlock.Text = chat.GetCompanion(You).Nickname;
         
-        CurrentStateTextBlock.Text = "Chat Opened!";
+        // CurrentStateTextBlock.Text = "Chat Opened!";
     }
     private void OpenSettingsWindow_Click(object sender, RoutedEventArgs e)
     {
-        var settingsWindow = new SettingsWindow();
+        var settingsWindow = new ChatCreationWindow();
         settingsWindow.Show();
     }
-    private void OpenListOfPrivateChats(object? sender, PointerPressedEventArgs e)
+
+    private void _openListOfPrivateChats()
     {
         PrivateChatsStackPanel.IsVisible = true;
         ChatGrid.IsVisible = false;
 
         MessagesStackPanel.Children.Clear();
+    }
+    private void OpenListOfPrivateChats(object? sender, PointerPressedEventArgs e)
+    {
+        _openListOfPrivateChats();
     }
     private void ToggleButton_Click(object? sender, RoutedEventArgs e)
     {
@@ -225,6 +211,8 @@ public partial class MainWindow : Window
             CodeMessage codeMsg => CreateCodeMessageContent(codeMsg)
         };
 
+        content.Classes.Add(message.Sender.ID == You.ID ? "App_Content_Chat_MyMessage" : "App_Content_Chat_UserMessage");
+
         messageContainer.Children.Add(content);
         
         if (message.Sender.ID == You.ID)
@@ -254,38 +242,33 @@ public partial class MainWindow : Window
         return new Border
         {
             HorizontalAlignment = (message.Sender.ID == You.ID ? HorizontalAlignment.Right : HorizontalAlignment.Left) ,
-            Background = new SolidColorBrush(Colors.White),
-            BorderBrush = message.Sender.BorderColor,
+            Opacity = 0.8,
             BorderThickness = new Thickness(2),
-            CornerRadius = new CornerRadius(10),
+            CornerRadius = new CornerRadius(20),
             Padding = new Thickness(5),
             Margin = new Thickness(0,5,0,0),
+            MinWidth = 75,
             MaxWidth = 400,
 
             Child = new StackPanel
             {
                 Children =
                 {
-                    new TextBlock 
-                    { 
-                        Text = $"{message.Sender.Nickname}",
-                        FontWeight = FontWeight.Bold,
-                        Foreground = message.Sender.BorderColor,
-                        HorizontalAlignment = (message.Sender.ID == You.ID ? HorizontalAlignment.Right : HorizontalAlignment.Left)
-                    },
                     new TextBlock
                     {
                         Text = message.Text,
+                        Foreground = new SolidColorBrush(Colors.White),
                         TextWrapping = TextWrapping.Wrap,
-                        Margin = new Thickness(0, 2, 0, 0)
+                        Margin = new Thickness(5, 2, 5, 0),
+                        HorizontalAlignment = (message.Sender.ID == You.ID ? HorizontalAlignment.Right : HorizontalAlignment.Left)
                     },
                     new TextBlock
                     {
                         Text = message.Time.ToString("HH:mm"),
                         FontSize = 10,
-                        Foreground = new SolidColorBrush(Colors.Gray),
-                        HorizontalAlignment = HorizontalAlignment.Right,
-                        Margin = new Thickness(0, 5, 0, 0)
+                        Foreground = SolidColorBrush.Parse("#9CA3AF"),
+                        HorizontalAlignment = (message.Sender.ID == You.ID ? HorizontalAlignment.Left : HorizontalAlignment.Right),
+                        Margin = new Thickness(5, 5, 5, 0)
                     }
                 }
             }

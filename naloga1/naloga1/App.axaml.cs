@@ -19,6 +19,8 @@ public partial class App : Application
         ChatService = new ChatService(UserService);
         ChatContainer = new ChatContainer();
         UserDataBase = new UserDataBase();
+        
+        UserService.CreateTestUsers();
     }
     
 

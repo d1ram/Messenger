@@ -4,74 +4,25 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:naloga1="clr-namespace:naloga1"
         mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
-        MinWidth="500" MinHeight="600"
+        MinWidth="550" MinHeight="600"
         x:Class="naloga1.MainWindow"
         Title="DevChat">
         
         <!--#FFFCF2 - LIGHT , #ccc5b9 - Middle, #403d39 - Dark, #252422 - Very dark, #eb5f28 - Active-->
         
         <Window.Styles>
-                <Style Selector="Button">
-                        <Setter Property="Background" Value="#eb5f28"/>
-                        <Setter Property="Foreground" Value="#FFFCF2"/>
-                        <Setter Property="Padding" Value="10,5"/>
-                </Style>
-    
-                <Style Selector="Button:pointerover">
-                        <Setter Property="Background" Value="#403d39"/>
-                        <Setter Property="Foreground" Value="#eb5f28"/>
-                </Style>
-    
-                <Style Selector="Button:pressed">
-                        <Setter Property="Background" Value="#403d39"/>
-                        <Setter Property="Foreground" Value="#eb5f28"/>
-                </Style>
-                
-                <Style Selector="Grid.App_UpperPanel">
-                        <Setter Property="Background" Value="#252422"></Setter>
-                </Style>
-                
-                <Style Selector="Grid.App_Content_Chat_UpperPanel">
-                        <Setter Property="Background" Value="#CCC5B9"></Setter>
-                </Style>
-                <Style Selector=".App_Content_Chat_UpperPanel TextBlock">
-                        <Setter Property="Foreground" Value="#252422"></Setter>
-                </Style>
-                
-                <Style Selector="Grid.App_Content_Chat_LowerPanel">
-                        <Setter Property="Background" Value="#CCC5B9"></Setter>
-                </Style>
-                <Style Selector=".App_Content_Chat_LowerPanel TextBlock">
-                        <Setter Property="Foreground" Value="#252422"></Setter>
-                </Style>
-                
-                <Style Selector="Border.App_StatusPanel">
-                        <Setter Property="Background" Value="#252422"></Setter>
-                </Style>
-                <Style Selector=".App_StatusPanel TextBlock">
-                        <Setter Property="Foreground" Value="#eb5f28"></Setter>
-                </Style>
-                
-                <Style Selector="StackPanel.App_Content_ChatStackPanel">
-                        <Setter Property="Background" Value="#FFFCF2"></Setter>
-                </Style>
-                
-                <Style Selector="Grid.App_Content_Chat">
-                        <Setter Property="Background" Value="#FFFCF2"></Setter>
-                </Style>
-                
-                <!-- <Style Selector=""></Style> -->
+                <StyleInclude Source="/Styles/MainWindowStyles.axaml"/>
         </Window.Styles>
         
         <Grid Classes="App">
                 <Grid.RowDefinitions>
                         <RowDefinition Height="40"/> <!-- Top bar -->
                         <RowDefinition Height="*"/>
-                        <RowDefinition Height="20"></RowDefinition><!-- Content -->
+                        <!-- <RowDefinition Height="20"></RowDefinition> Content --> 
                 </Grid.RowDefinitions>
                 
                 <!--TOP-->
-                <Grid Classes="App_UpperPanel" DockPanel.Dock="Top"> 
+                <Grid Classes="App_UpperPanel"> 
                         <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto"></ColumnDefinition>
                                 <ColumnDefinition Width="Auto"></ColumnDefinition>
@@ -81,13 +32,9 @@
                                 <ColumnDefinition Width="Auto"></ColumnDefinition>
                         </Grid.ColumnDefinitions>
                         
-                        <TextBlock Text="DC" Foreground="#FFFFFF" Background="Transparent" Margin="10" VerticalAlignment="Center"/>
+                        <TextBlock Text="﹤|﹤" Foreground="#FFFFFF" Background="Transparent" Margin="10" VerticalAlignment="Center"/>
                         <Button Grid.Column="1" x:Name="ToggleButton" Content="-" 
                                 Click="ToggleButton_Click"/>
-                       
-                        <TextBox Grid.Column="2" HorizontalAlignment="Center"
-                                 Watermark="Search..."
-                                 Margin="5"> </TextBox> 
                         <Border Grid.Column="4" Name="AccountAvatarBorder" Width="30" Height="30" HorizontalAlignment="Right"
                                 Background="Transparent"
                                 Margin="0,0,5,0"
@@ -100,22 +47,22 @@
                 </Grid> <!--CONTENT-->
                 <Grid Grid.Row="1" Classes="App_Content">
                         <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="250"/> <!-- Left panel -->
+                                <ColumnDefinition Width="Auto"/> <!-- Left panel -->
                                 <ColumnDefinition Width="*"/> <!-- Main content -->
                         </Grid.ColumnDefinitions>
             
                         <!-- Боковая панель с репозиториями -->
-                        <DockPanel Grid.Row="1" Name="LeftDockPanel"  DockPanel.Dock="Left" Width="250" Background="#403d39" IsVisible="True">
-                                <Button Content="New chat 🗒" Name="ButtonNewChat" DockPanel.Dock="Bottom" Height="30" Margin="5" Click="OpenSettingsWindow_Click" IsVisible="false"> </Button>
+                        <DockPanel Classes="App_Content_LeftDockPanel" Name="LeftDockPanel"  Width="250" IsVisible="True">
+                                <Button Content="▷ New chat" Name="ButtonNewChat" DockPanel.Dock="Bottom" Height="30" Margin="10" Click="OpenSettingsWindow_Click" IsVisible="false"> </Button>
                                 <TreeView>
                                         <TreeViewItem Header="Chats" Foreground="#D7D9CE">
-                                                <TreeViewItem Header="Private chats 👤" Foreground="#D7D9CE" PointerPressed="OpenListOfPrivateChats"/>
+                                                <TreeViewItem Header="∫ Private chats" Foreground="#D7D9CE" PointerPressed="OpenListOfPrivateChats"/>
                                         </TreeViewItem>
                                 </TreeView> 
                         </DockPanel>
             
                         <!-- чат -->
-                        <Grid Classes="App_Content_Chat" Grid.Column="1" Grid.Row="1" Name="ChatGrid" IsVisible="False">
+                        <Grid Classes="App_Content_Chat" Grid.Column="1" Name="ChatGrid" IsVisible="False">
                                 <Grid.RowDefinitions>
                                         <RowDefinition Height="40"></RowDefinition>
                                         <RowDefinition Height="*"/>
@@ -129,17 +76,16 @@
                                                 <ColumnDefinition Width="*"></ColumnDefinition>
                                                 <ColumnDefinition Width="Auto"></ColumnDefinition>
                                         </Grid.ColumnDefinitions>
-                                        <TextBlock Name="ChatWithTextBlock" 
+                                        
+                                        <Border Grid.Column="0" Name="TopAvatarImage" HorizontalAlignment="Left"/>
+                                        <TextBlock Grid.Column="1" Name="ChatWithTextBlock" 
                                                 HorizontalAlignment="Left" VerticalAlignment="Center" 
                                                 Margin="5"> Chat </TextBlock>
-                                        <Border Grid.Column="1" Name="TopAvatarImage" HorizontalAlignment="Center"/>
-                                        
-                                        <TextBlock Grid.Column="2" 
-                                                   HorizontalAlignment="Right" 
-                                                   VerticalAlignment="Center" Margin="5"> Online : 1 🟢</TextBlock>
+                                        <TextBox Grid.Column="2" Watermark="Search"
+                                                 Margin="5" Padding="5"/>
                                 </Grid>
                                 
-                                <ScrollViewer Grid.Row="1">
+                                <ScrollViewer Grid.Row="1" Grid.RowSpan="3">
                                         <DockPanel>
                                                 <StackPanel Name="MessagesStackPanel" Orientation="Vertical" Margin="10">
                                                         <!-- Messages -->
@@ -147,7 +93,7 @@
                                         </DockPanel>
                                 </ScrollViewer>
                                 
-                                <!-- Панель ввода с Git-командами -->
+                                <!-- Панель ввода -->
                                 <Grid Classes="App_Content_Chat_LowerPanel" Grid.Row="3">
                                         <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="Auto"/>
@@ -155,14 +101,24 @@
                                                 <ColumnDefinition Width="*"/>
                                                 <ColumnDefinition Width="Auto"/>
                                         </Grid.ColumnDefinitions>
-                                        <Button Grid.Column="0" Content="📎"
-                                                Margin="10"
+                                        
+                                        <Rectangle Grid.ColumnSpan="4" IsHitTestVisible="True" Fill="#252422">
+                                                <Rectangle.OpacityMask>
+                                                        <LinearGradientBrush StartPoint="50%,100%" EndPoint="50%,25%">
+                                                                <LinearGradientBrush.GradientStops>
+                                                                        <GradientStop Offset="0" Color="#252422"/>
+                                                                        <GradientStop Offset="1" Color="Transparent"/>
+                                                                </LinearGradientBrush.GradientStops>
+                                                        </LinearGradientBrush>
+                                                </Rectangle.OpacityMask>
+                                        </Rectangle>
+
+                                        <Button Grid.Column="0" Content="⌸"
                                                 Click="GetMessageTest"/>
-                                        <Button Grid.Column="1" Content="Code"
-                                                Margin="10" Click="SendMessage" Tag="SendCodeMessage"/>
+                                        <Button Grid.Column="1" Content="⍩"
+                                                Click="SendMessage" Tag="SendCodeMessage"/>
                                         <TextBox Grid.Column="2" Name="MessageInput" 
-                                                 Watermark="message..."
-                                                 Margin="10"/>
+                                                 Watermark="message..."/>
                                         <Button Grid.Column="3" Content="➤" Margin="10" Click="SendMessage" Tag="SendTextMessage"/>
                                 </Grid>
                         </Grid>
@@ -171,6 +127,6 @@
                         </StackPanel>
                 </Grid>
                 <!--панель состояния-->
-                <Border Grid.Row="2" Classes="App_StatusPanel"> <TextBlock Name="CurrentStateTextBlock" Margin="5,2,0,2"> Current state </TextBlock></Border>
+                <!-- <Border Grid.Row="2" Classes="App_StatusPanel"> <TextBlock Name="CurrentStateTextBlock" Margin="5,2,0,2"> Current state </TextBlock></Border> -->
         </Grid>
 </Window>

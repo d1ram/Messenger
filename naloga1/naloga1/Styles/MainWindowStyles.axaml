@@ -1,0 +1,56 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+        <!--#FFFCF2 - LIGHT , #ccc5b9 - Middle, #403d39 - Dark, #252422 - Very dark, #eb5f28 - Active-->
+        
+        <Style Selector="Grid.App_UpperPanel">
+                <Setter Property="Background" Value="#2D2D2D"></Setter>
+        </Style>
+        
+        <Style Selector="DockPanel.App_Content_LeftDockPanel">
+                <Setter Property="Background" Value="#252526"></Setter>
+        </Style>
+        <Style Selector="TreeViewItem.App_Content_LeftDockPanel">
+                <Setter Property="Background" Value="#252422"></Setter>
+        </Style>
+        
+        <Style Selector="Grid.App_Content_Chat_UpperPanel">
+                <Setter Property="Background" Value="#1E1E1E"></Setter>
+        </Style>
+        <Style Selector=".App_Content_Chat_UpperPanel TextBlock">
+                <Setter Property="Foreground" Value="#EAEAEA"></Setter>
+        </Style>
+        
+        <Style Selector="Grid.App_Content_Chat_LowerPanel">
+                <Setter Property="Background" Value="Transparent"></Setter>
+        </Style>
+        <Style Selector=".App_Content_Chat_LowerPanel TextBlock">
+                <Setter Property="Foreground" Value="#252422"></Setter>
+        </Style>
+        
+        <Style Selector=".App_Content_Chat_LowerPanel Button, TextBox">
+                <Setter Property="Margin" Value="10"></Setter>
+        </Style>
+
+        
+        <!-- <Style Selector="Border.App_StatusPanel"> -->
+        <!--         <Setter Property="Background" Value="#252422"></Setter> -->
+        <!-- </Style> -->
+        <!-- <Style Selector=".App_StatusPanel TextBlock"> -->
+        <!--         <Setter Property="Foreground" Value="#eb5f28"></Setter> -->
+        <!-- </Style> -->
+        
+        <Style Selector="StackPanel.App_Content_ChatStackPanel">
+                <Setter Property="Background" Value="#FFFCF2"></Setter>
+        </Style>
+        
+        <Style Selector="Grid.App_Content_Chat">
+                <Setter Property="Background" Value="#FFFCF2"></Setter>
+        </Style>
+        
+        <Style Selector="Border.App_Content_Chat_MyMessage">
+                <Setter Property="Background" Value="#007ACC"></Setter>
+        </Style>
+        <Style Selector="Border.App_Content_Chat_UserMessage">
+                <Setter Property="Background" Value="#333333"></Setter>
+        </Style>
+</Styles>

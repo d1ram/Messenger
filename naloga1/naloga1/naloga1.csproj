@@ -19,13 +19,4 @@
             <PrivateAssets Condition="'$(Configuration)' != 'Debug'">All</PrivateAssets>
         </PackageReference>
     </ItemGroup>
-
-    <ItemGroup>
-      <Compile Update="Message.cs">
-        <DependentUpon>MainWindow.axaml</DependentUpon>
-      </Compile>
-      <Compile Update="Chat.cs">
-        <DependentUpon>MainWindow.axaml</DependentUpon>
-      </Compile>
-    </ItemGroup>
 </Project>
