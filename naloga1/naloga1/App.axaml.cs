@@ -6,21 +6,17 @@ namespace naloga1;
 
 public partial class App : Application
 {
-    public static UserService UserService { get; private set; } = new UserService();
-    public static ChatService ChatService { get; private set; }
-    public static ChatContainer ChatContainer { get; private set; }
-    public static UserDataBase UserDataBase { get; private set; }
-
+    private IChatDataBase privateChatDataBase;
+    private IUserDataBase UserDataBase;
+    private IUserService UserService;
+    public IChatService PrivateChatService { get; private set; }
     
     public override void Initialize()
     {
         AvaloniaXamlLoader.Load(this);
-        UserService = new UserService();
-        ChatService = new ChatService(UserService);
-        ChatContainer = new ChatContainer();
-        UserDataBase = new UserDataBase();
         
-        UserService.CreateTestUsers();
+        
+        // UserService.CreateTestUsers();
     }
     
 

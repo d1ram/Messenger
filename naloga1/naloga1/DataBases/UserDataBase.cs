@@ -1,27 +1,30 @@
+using System.Linq;
+
 namespace naloga1;
 
-public class UserDataBase
+public interface IUserDataBase
 {
-    public ObservableDictionary<int, User> Users { get; private set; }
+    bool Contains(int userID);
+    bool Contains(string nickName);
+    IUser GetUser(int userID);
+    IUser GetUser(string nickName);
+    void AddUser(IUser user);
+    void RemoveUser(int userID);
+}
+public class UserDataBase : IUserDataBase
+{
+    public ObservableDictionary<int, IUser> Users { get; private set; }
 
-    public UserDataBase()
-    {
-        Users = new ObservableDictionary<int, User>();
-    }
+    public UserDataBase() => Users = new ObservableDictionary<int, IUser>();
 
-    public bool FindUser(int userID)
+    public bool Contains(int userId) => Users.ContainsKey(userId);
+    public bool Contains(string nickName) => Users.Values.Any(user => user.Nickname == nickName);
+    public IUser GetUser(int userId) => Users.TryGetValue(userId, out var user) ? user : null;
+    public IUser GetUser(string nickName) => Users.Values.FirstOrDefault(user => user.Nickname == nickName);
+    public void AddUser(IUser user)
     {
-        return Users.ContainsKey(userID);
-    }
-
-    public void AddUserToBase(User user)
-    {
-        if (!FindUser(user.ID))
+        if (!Contains(user.ID))
             Users.Add(user.ID, user);
     }
-
-    public void RemoveUser(int chatID)
-    {
-        Users.Remove(chatID);
-    }
+    public void RemoveUser(int userId) => Users.Remove(userId);
 }

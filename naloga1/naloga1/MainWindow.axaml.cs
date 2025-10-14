@@ -191,7 +191,7 @@ public partial class MainWindow : Window
         App.ChatService.SendTextMessage(_openedChat.ID, message);
         MessageInput.Clear();
     }
-    private StackPanel CreateMessageUI(Message message)
+    private StackPanel CreateMessageUI(IMessage message)
     {
         var messageContainer = new StackPanel 
         { 
