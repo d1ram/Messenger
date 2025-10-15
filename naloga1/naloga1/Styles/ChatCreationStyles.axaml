@@ -10,7 +10,8 @@
         <Setter Property="Margin" Value="5"/>
     </Style>
     
-    <Style Selector=".ChatCreation_MainStackPanel TreeViewItem">
-        <Setter Property="Background" Value="#ccc5b9"/>
+    
+    <Style Selector="TextBlock.ChatCreation_MainStackPanel_StatusTextBlock">
+        <Setter Property="Foreground" Value="#ccc5b9"></Setter>
     </Style>
 </Styles>

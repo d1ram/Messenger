@@ -1,19 +1,7 @@
 using System;
-using System.Collections.ObjectModel;
 using Avalonia.Threading;
-using System;
 using System.Collections.Generic;
-using System.IO;
-using System.Net.Http;
-using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Input;
-using Avalonia.Interactivity;
-using Avalonia.Layout;
-using Avalonia.Media;
-using Avalonia.Media.Imaging;
-using Avalonia.Platform;
-using Avalonia.Threading;
 using naloga1.UI;
 
 namespace naloga1.ViewModels;
@@ -27,10 +15,12 @@ public class MainWindowViewModel
     private IUserService _userService;
     private IChatService _chatService;
     private IMessageService _messageService;
-    public IAvatarService _avatarService { get; set; }
-    public IChatUiService _chatUiService { get; set; }
+    private IAvatarService _avatarService { get; set; }
+    private IChatUiService _chatUiService { get; set; }
 
     public Action ChatsChanged;
+    public Action ChatDeleted;
+    public Action LoginToAccount;
     
     public bool IsNewChatButtonVisible = false;
     
@@ -73,6 +63,7 @@ public class MainWindowViewModel
         _userService.UserChanged += user => OnUserChanged(user);
         _chatService.ChatOpened += chat => OnChatOpened(chat.ID);
         _chatService.ChatRemoved += chat => OnChatRemoved(chat);
+        _chatService.ChatCreated += () => OnChatCreated();
     }
     
     private void OnUserChanged(IUser user)
@@ -84,14 +75,18 @@ public class MainWindowViewModel
             _avatarService.LoadAvatar(UserAvatar, user.AvatarUrl);
             IsNewChatButtonVisible = true;
             ChatsChanged?.Invoke();
+            LoginToAccount?.Invoke();
         });
     }
     
-    private void OnChatCreated() // <- нужно будет поменять
+    private void OnChatCreated()
     {
         Dispatcher.UIThread.Post(() =>
         {
-            ChatsChanged?.Invoke();
+            if (CurrentUser != null)
+            { 
+                ChatsChanged?.Invoke();
+            }
         });
     }
     private void OnChatOpened(int chat)
@@ -107,9 +102,9 @@ public class MainWindowViewModel
         {
             ShowChats();
 
-            if (OpenedChat?.ID == chat.ID)
+            if (OpenedChat?.ID == chat?.ID)
             {
-                CloseChat();
+                ChatDeleted?.Invoke();
             }
         });
     }
@@ -120,8 +115,8 @@ public class MainWindowViewModel
     
     public void OpenRegistration()
     {
-        // var registrationWindow = new RegistrationWindow();
-        // registrationWindow.Show();
+        var registrationWindow = new RegistrationWindow(new RegistrationViewModel(_userService));
+        registrationWindow.Show();
     }
     public List<Border> ShowChats()
     {
@@ -129,7 +124,7 @@ public class MainWindowViewModel
         foreach (var chatId in CurrentUser.ChatIDs)
         {
             var chat = _chatService.GetChat(chatId);
-            var chatBorder = _chatUiService.CreateChatBorder(_chatService.GetCompanion(chatId, CurrentUser).Nickname);
+            var chatBorder = _chatUiService.CreateChatBorder(_chatService.GetCompanion(chatId, CurrentUser));
         
             // Передаем chatId в Tag, чтобы можно было получить в обработчике
             chatBorder.Tag = chatId;
@@ -186,8 +181,8 @@ public class MainWindowViewModel
     }
     public void OpenChatCreationWindow()
     {
-        // var settingsWindow = new ChatCreationWindow();
-        // settingsWindow.Show();
+        var chatCreationWindow = new ChatCreationWindow(new ChatCreationViewModel(_chatService, _userService));
+        chatCreationWindow.Show();
     }
 
     public bool Login(string nickName) =>
@@ -195,14 +190,19 @@ public class MainWindowViewModel
     
     public void CreateTestUsers() // TEST FUNCTION - ДОБАВИТЬ В ДРУГОЙ ФАЙЛ
     {
-        _userService.CreateUser("Masturbek", "https://st4.depositphotos.com/3584053/21809/i/1600/depositphotos_218097352-stock-photo-african-peoples-beauty-concept-macho.jpg");
+        _userService.RegisterUser("Masturbek", "https://st4.depositphotos.com/3584053/21809/i/1600/depositphotos_218097352-stock-photo-african-peoples-beauty-concept-macho.jpg");
         
-        _userService.CreateUser("Igor", "https://cdn.weasyl.com/static/media/c8/c2/c7/c8c2c7ac23c2b0e546e75af3417d16f12f7af7cb2be79958f8791e27746ea788.png");
+        _userService.RegisterUser("Igor", "https://cdn.weasyl.com/static/media/c8/c2/c7/c8c2c7ac23c2b0e546e75af3417d16f12f7af7cb2be79958f8791e27746ea788.png");
         
-        _userService.CreateUser("Malika", "https://cdn.weasyl.com/static/media/c8/c2/c7/c8c2c7ac23c2b0e546e75af3417d16f12f7af7cb2be79958f8791e27746ea788.png");
+        _userService.RegisterUser("Malika", "https://cdn.weasyl.com/static/media/c8/c2/c7/c8c2c7ac23c2b0e546e75af3417d16f12f7af7cb2be79958f8791e27746ea788.png");
         
         _chatService.CreatePrivateChat([_userService.GetUser("Masturbek"), _userService.GetUser("Igor")]); // Timur <-> Igor
         _chatService.CreatePrivateChat([_userService.GetUser("Masturbek"), _userService.GetUser("Malika")]); // Timur <-> Malika
         _chatService.CreatePrivateChat([_userService.GetUser("Malika"), _userService.GetUser("Igor")]); // Malika <-> Igor
+    }
+
+    public void TestDeleteUser()
+    {
+        _userService.DeleteUser(_userService.GetUser("Igor").ID);
     }
 }

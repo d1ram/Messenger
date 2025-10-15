@@ -1,13 +1,7 @@
 using System.Linq;
 
 namespace naloga1;
-
-public interface IUserLifecycleService
-{
-    void DeleteUserWithChats(int userId);
-}
-
-public class UserLifecycleService : IUserLifecycleService
+public class UserLifecycleService
 {
     private readonly IUserService _userService;
     private readonly IChatService _chatService;

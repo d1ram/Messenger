@@ -20,7 +20,6 @@ public class User : IUser
     public int ID { get; private set; }
     public string AvatarUrl { get; set; } 
     public ObservableCollection<int> ChatIDs { get; private set; }
-    public event Action UserCreated;
 
     public User(string nickname, string avatarUrl, int id)
     {
@@ -28,14 +27,12 @@ public class User : IUser
         Nickname = nickname;
         AvatarUrl = avatarUrl;
         ChatIDs = new ObservableCollection<int>();
-        UserCreated?.Invoke();
     }
 
     public User()
     {
         AvatarUrl = string.Empty;
         ChatIDs = new ObservableCollection<int>();
-        UserCreated?.Invoke();
     }
 
     public void AddChatToUser(int chatId) => ChatIDs.Add(chatId);

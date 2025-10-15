@@ -2,10 +2,23 @@ namespace naloga1.ViewModels;
 
 public class RegistrationViewModel
 {
-    private MainWindowViewModel _mainWindowViewModel;
+    private IUserService _userService;
 
-    RegistrationViewModel(MainWindowViewModel mainWindowViewModel)
+    public RegistrationViewModel(IUserService userService)
     {
-        _mainWindowViewModel = mainWindowViewModel;
+        _userService = userService;
     }
+
+    public bool RegisterUser(string nickName, string avatarUrl)
+    {
+        if (_userService.RegisterUser(nickName, avatarUrl))
+        {
+            _userService.Login(nickName);
+            return true;
+        }
+        
+        return false;
+    }
+
+    public bool Login(string nickName) => _userService.Login(nickName);
 }

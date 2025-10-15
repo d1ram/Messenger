@@ -8,7 +8,7 @@ namespace naloga1.UI;
 public interface IChatUiService
 {
     public StackPanel CreateMessageUI(IMessage message);
-    public Border CreateChatBorder(string nickName);
+    public Border CreateChatBorder(IUser user);
     public Border CreateAvatar(IUser user, int width = 40, int height = 40);
     public void SetCurrentUser(IUser user);
 }
@@ -33,19 +33,29 @@ public class ChatUiService : IChatUiService
 
     private bool IsCurrentUser(IUser user) => _currentUser.ID == user.ID;
 
-    public Border CreateChatBorder(string nickName)
+    public Border CreateChatBorder(IUser user)
     {
+        var border = CreateAvatar(user);
         var chatBorder = new Border // Список чатов BORDER
-        {
-            Margin = new Thickness(10),
-            BorderThickness = new Thickness(2),
+        { // <- TODO Нужно сделать так, чтобы создание UI было не в виде кода, а через classses. внутри уже этих классов прописывать логику
+            Margin = new Thickness(2),
+            BorderThickness = new Thickness(1),
+            BorderBrush = SolidColorBrush.Parse("#252422"),
             Height = 50,
-            Name = nickName, 
-            Child = new TextBlock
+            Name = user.Nickname, 
+            Child = new StackPanel()
             {
                 VerticalAlignment = VerticalAlignment.Center,
+                Orientation = Orientation.Horizontal,
                 Margin = new Thickness(10),
-                Text = nickName
+                Children =
+                {
+                    border,
+                    new TextBlock()
+                    {
+                        Text = user.Nickname
+                    }
+                }
             },
         };
 

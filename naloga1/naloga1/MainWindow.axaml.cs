@@ -8,18 +8,35 @@ namespace naloga1;
 public partial class MainWindow : Window
 {
     private MainWindowViewModel _viewModel;
+    private string _currentUserName;
+    public string CurrentUserName
+    {
+        get => _currentUserName;
+        set => _currentUserName = value;
+    }
     public MainWindow(MainWindowViewModel mainWindowViewModel)
     {
         InitializeComponent();
         _openListOfPrivateChats();
         _viewModel = mainWindowViewModel;
         _viewModel.ChatsChanged += () => ShowChats();
+        _viewModel.LoginToAccount += () => UserLogin();
+        _viewModel.ChatDeleted += () => CloseChat();
         _viewModel.Login("Malika");
-        // ShowChats();
     }
     private void Registration_OnClick(object? sender, RoutedEventArgs e)
     {
-        _viewModel.OpenRegistration(); // <- viewmodel, void 
+        _viewModel.OpenRegistration();
+    }
+
+    private void UserLogin()
+    {
+        ButtonNewChat.IsVisible = true;
+        AccountNameTextButton.Content = _viewModel.CurrentUser.Nickname;
+        _currentUserName = _viewModel.CurrentUser.Nickname;
+        AccountAvatarBorder.Child = _viewModel.UserAvatar;
+        
+        _openListOfPrivateChats();
     }
     public void ShowChats()
     {
@@ -65,10 +82,6 @@ public partial class MainWindow : Window
         _openListOfPrivateChats();
         _viewModel.CloseChat(); // <- viewmodel, void (openedChat = null)
     }
-    private void OpenChatCreationWindow(object sender, RoutedEventArgs e)
-    {
-        _viewModel.OpenChatCreationWindow(); // <- viewmodel, void
-    }
     private void _openListOfPrivateChats()
     {
         PrivateChatsStackPanel.IsVisible = true;
@@ -112,6 +125,17 @@ public partial class MainWindow : Window
         var messageBorder = _viewModel.GetMessageTest(MessageInput.Text); // <- viewmodel, should return border
         MessagesStackPanel.Children.Add(messageBorder);
         MessageInput.Clear();
+    }
+
+    private void ButtonNewChat_OnClick(object? sender, RoutedEventArgs e)
+    {
+        _viewModel.OpenChatCreationWindow();
+    }
+
+    private void Button_OnClick(object? sender, RoutedEventArgs e)
+    {
+        _viewModel.TestDeleteUser();
+        ShowChats();
     }
 }
 

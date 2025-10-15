@@ -10,8 +10,8 @@ namespace naloga1;
 
 public partial class App : Application
 {
-    private IChatDataBase privateChatDataBase;
-    private IUserDataBase UserDataBase;
+    private PrivateChatDataBase privateChatDataBase;
+    private UserDataBase UserDataBase;
     private IUserService UserService;
     private IChatService PrivateChatService;
     private IMessageService messageService;

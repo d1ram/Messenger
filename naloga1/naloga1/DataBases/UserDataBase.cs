@@ -2,29 +2,37 @@ using System.Linq;
 
 namespace naloga1;
 
-public interface IUserDataBase
-{
-    bool Contains(int userID);
-    bool Contains(string nickName);
-    IUser GetUser(int userID);
-    IUser GetUser(string nickName);
-    void AddUser(IUser user);
-    void RemoveUser(int userID);
-}
-public class UserDataBase : IUserDataBase
+public class UserDataBase
 {
     public ObservableDictionary<int, IUser> Users { get; private set; }
+    private ObservableDictionary<string, IUser> _usersByNickName;
 
-    public UserDataBase() => Users = new ObservableDictionary<int, IUser>();
+    public UserDataBase()
+    {
+        Users = new ObservableDictionary<int, IUser>();
+        _usersByNickName = new ObservableDictionary<string, IUser>();
+    }
+    
 
     public bool Contains(int userId) => Users.ContainsKey(userId);
-    public bool Contains(string nickName) => Users.Values.Any(user => user.Nickname == nickName);
+    public bool Contains(string nickName) => _usersByNickName.ContainsKey(nickName);
     public IUser GetUser(int userId) => Users.TryGetValue(userId, out var user) ? user : null;
-    public IUser GetUser(string nickName) => Users.Values.FirstOrDefault(user => user.Nickname == nickName);
+    public IUser GetUser(string nickName) => _usersByNickName.TryGetValue(nickName, out var user) ? user : null;
+
     public void AddUser(IUser user)
     {
         if (!Contains(user.ID))
+        {
             Users.Add(user.ID, user);
+            _usersByNickName.Add(user.Nickname, user);
+        }
     }
-    public void RemoveUser(int userId) => Users.Remove(userId);
+
+    public void RemoveUser(int userId)
+    {
+        var userToDelete = GetUser(userId);
+        
+        _usersByNickName.Remove(userToDelete.Nickname);
+        Users.Remove(userId);
+    } 
 }

@@ -1,15 +1,7 @@
 using System.Linq;
 
 namespace naloga1;
-
-public interface IChatDataBase
-{
-    public void AddChat(int chatId, IChat chat);
-    public void RemoveChat(int chatId);
-    public bool Contains(int chatId);
-    public IChat GetChat(int chatId);
-}
-public class PrivateChatDataBase : IChatDataBase // Имитация сервера
+public class PrivateChatDataBase // Имитация сервера
 {
     public ObservableDictionary<int, IChat> Chats { get; private set; }
 
