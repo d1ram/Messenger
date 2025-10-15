@@ -4,7 +4,7 @@
         Title="Registration"
         MinWidth="300"
         MinHeight="300">
-    
+
         <Window.Styles>
                 <StyleInclude Source="/Styles/RegistrationWindow.axaml"/>
         </Window.Styles>
@@ -26,7 +26,7 @@
                     Click="Close"/>
             <Button Grid.Row="4" Classes="Registration_MainGrid_ButtonLogin" Content="Login"
                     HorizontalAlignment="Center"
-                    Click="Login"/>
+                    />
             <Button Grid.Row="4" Content="Confirm" Classes="Registration_MainGrid_ButtonConfirm"
                     HorizontalAlignment="Right"
                     Click="RegisterUser"/>

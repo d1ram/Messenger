@@ -4,20 +4,20 @@
         Title="New Chat"
         MinWidth="200"
         MinHeight="100">
-        
+
         <Window.Styles>
                 <StyleInclude Source="/Styles/ChatCreationStyles.axaml"/>
         </Window.Styles>
-        
-        <StackPanel Classes="ChatCreation_MainStackPanel">
-                <TreeView Classes="ChatCreation_MainStackPanel_TreeView" Name="TreeView">
-                        <!-- users list-->
-                </TreeView>
-                <StackPanel Orientation="Horizontal">
-                        <Button Classes="ChatCreation_MainStackPanel_ButtonClose" Content="Close" Click="CloseWindow"
-                                HorizontalAlignment="Left"/>
-                        <Button Classes="ChatCreation_MainStackPanel_ButtonConfirm" Content="Confirm" Click="CreateChat"
-                                HorizontalAlignment="Right"/>
-                </StackPanel>
-        </StackPanel>
+
+         <StackPanel Classes="ChatCreation_MainStackPanel">
+                 <TreeView Classes="ChatCreation_MainStackPanel_TreeView" Name="TreeView">
+                         <!-- users list-->
+                 </TreeView>
+                 <StackPanel Orientation="Horizontal">
+                         <Button Classes="ChatCreation_MainStackPanel_ButtonClose" Content="Close" Click="CloseWindow"
+                                 HorizontalAlignment="Left"/>
+                         <Button Classes="ChatCreation_MainStackPanel_ButtonConfirm" Content="Confirm" Click="CreateChat"
+                                 HorizontalAlignment="Right"/>
+                 </StackPanel>
+         </StackPanel>
 </Window>

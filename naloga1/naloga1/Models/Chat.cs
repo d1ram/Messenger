@@ -8,6 +8,7 @@ public interface IChat
 {
     IReadOnlyCollection<IMessage> Messages { get;}
     int ID { get; }
+    public List<IUser> Participants { get; }
 
     void AddMessage(IMessage message);
     void ClearMessages();
@@ -46,12 +47,12 @@ public class GroupChat : IChat
 {
     private List<IMessage> _messages { get; set; }
     public IReadOnlyCollection<IMessage> Messages => _messages.AsReadOnly();
-    public List<User> Companions { get; set; }
+    public List<IUser> Participants { get; set; }
     public int ID { get; private set; }
 
-    public GroupChat(List<User> companions, int ID) 
+    public GroupChat(List<IUser> companions, int ID) 
     {
-        Companions = companions;
+        Participants = companions;
         _messages = new List<IMessage>();
         ID = ID;
     }

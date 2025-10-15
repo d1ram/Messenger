@@ -53,7 +53,7 @@
             
                         <!-- Боковая панель с репозиториями -->
                         <DockPanel Classes="App_Content_LeftDockPanel" Name="LeftDockPanel"  Width="250" IsVisible="True">
-                                <Button Content="▷ New chat" Name="ButtonNewChat" DockPanel.Dock="Bottom" Height="30" Margin="10" Click="OpenSettingsWindow_Click" IsVisible="false"> </Button>
+                                <Button Content="▷ New chat" Name="ButtonNewChat" DockPanel.Dock="Bottom" Height="30" Margin="10" IsVisible="false"> </Button>
                                 <TreeView>
                                         <TreeViewItem Header="Chats" Foreground="#D7D9CE">
                                                 <TreeViewItem Header="∫ Private chats" Foreground="#D7D9CE" PointerPressed="OpenListOfPrivateChats"/>

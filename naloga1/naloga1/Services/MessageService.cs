@@ -6,6 +6,9 @@ namespace naloga1;
 public interface IMessageService
 {
     public void SendMessage(int chatId, IMessage message);
+    public void SendMessage(int chatId, IUser sender, string text);
+    public IMessage CreateTextMessage(IUser sender, string text);
+    public IMessage CreateCodeMessage(IUser sender, string text, string language);
 }
 
 public class MessageService : IMessageService
@@ -24,7 +27,12 @@ public class MessageService : IMessageService
         var chat = _chatService.GetChat(chatId);
         chat.AddMessage(message);
     }
-    
+
+    public IMessage CreateTextMessage(IUser sender, string text) => _messagesFactory.CreateTextMessage(sender, text);
+
+    public IMessage CreateCodeMessage(IUser sender, string text, string language) =>
+        _messagesFactory.CreateCodeMessage(sender, text, language);
+
     public void SendMessage(int chatId, IUser sender, string text)
     {
         var chat = _chatService.GetChat(chatId);

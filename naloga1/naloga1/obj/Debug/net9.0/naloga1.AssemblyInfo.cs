@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("naloga1")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+2fc2d78b608bc9c100b41b6d08003748968cb816")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+353022ca6dfbd9f94ef656f5a225392112d85bd1")]
 [assembly: System.Reflection.AssemblyProductAttribute("naloga1")]
 [assembly: System.Reflection.AssemblyTitleAttribute("naloga1")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

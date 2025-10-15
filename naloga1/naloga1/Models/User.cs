@@ -8,6 +8,7 @@ public interface IUser
 {
     public string Nickname { get; }
     public int ID { get; }
+    public string AvatarUrl { get; }
     public ObservableCollection<int> ChatIDs { get; }
 
     public void AddChatToUser(int chatId);

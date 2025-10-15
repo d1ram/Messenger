@@ -7,6 +7,7 @@ namespace naloga1
         public IUser Sender { get; }
         public DateTime Time { get; }
         public int ID { get; }
+        public string Text { get; }
     }
 
     public class TextMessage : IMessage
@@ -37,22 +38,22 @@ namespace naloga1
         public int ID { get; private set; }
         public IUser Sender { get; private set; }
         public DateTime Time { get; private set; }
-        public string CodeText { get; set; }
+        public string Text { get; private set; }
         public string Language { get; set; }
 
-        public CodeMessage(IUser sender, string codeText, int id, string language, DateTime time)
+        public CodeMessage(IUser sender, string text, int id, string language, DateTime time)
         {
             ID = id;
             Sender = sender;
             Time = time;
             // own fields
-            CodeText = codeText;
+            Text = text;
             Language = language;
         }
         
         public override string ToString()
         {
-            return $"{ID}, {Sender.ToString()}, {Time.ToString()}\n{Language}, {CodeText}";
+            return $"{ID}, {Sender.ToString()}, {Time.ToString()}\n{Language}, {Text}";
         }
     }
 }
