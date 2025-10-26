@@ -1,0 +1,24 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="naloga1.ChatCreationWindow"
+        Title="New Chat"
+        MinWidth="200"
+        MinHeight="100"
+        Width="200" Height="100"
+        >
+
+        <Window.Styles>
+                <StyleInclude Source="/Styles/ChatCreationStyles.axaml"/>
+        </Window.Styles>
+
+         <StackPanel Classes="ChatCreation_MainStackPanel">
+                 <TextBox Classes="ChatCreation_MainStackPanel_NicknameTextBox" Name="UserNickName" Watermark="User Nickname"> </TextBox>
+                 <StackPanel Orientation="Horizontal">
+                         <Button Classes="ChatCreation_MainStackPanel_ButtonClose" Content="Close" Click="CloseWindow"
+                                 HorizontalAlignment="Left"/>
+                         <Button Classes="ChatCreation_MainStackPanel_ButtonConfirm" Content="Confirm" Click="CreateChat"
+                                 HorizontalAlignment="Right"/>
+                 </StackPanel>
+                 <TextBlock Name="StatusTextBlock" Classes="ChatCreation_MainStackPanel_StatusTextBlock"> Please enter companion Nickname </TextBlock>
+         </StackPanel>
+</Window>

@@ -18,7 +18,6 @@
                 <Grid.RowDefinitions>
                         <RowDefinition Height="40"/> <!-- Top bar -->
                         <RowDefinition Height="*"/>
-                        <!-- <RowDefinition Height="20"></RowDefinition> Content --> 
                 </Grid.RowDefinitions>
                 
                 <!--TOP-->
@@ -31,11 +30,21 @@
                                 <ColumnDefinition Width="Auto"></ColumnDefinition>
                                 <ColumnDefinition Width="Auto"></ColumnDefinition>
                         </Grid.ColumnDefinitions>
-                        
-                        <TextBlock Classes="App_UpperPanel_Logo" Text="﹤|﹤"/>
-                        <Button Grid.Column="1" x:Name="ToggleButton" Content="-" 
+                        <!-- <TextBlock Grid.Column="0" Classes="App_UpperPanel_Logo" Text="﹤|﹤"/> -->
+                        <Button Grid.Column="0" x:Name="ToggleButton" Content="-" 
                                 Click="ToggleButton_Click"/>
-                        <Button Grid.Column="3" Content="DCHAT" Click="Button_OnClick"></Button>
+                        <Menu Grid.Column="1">
+                                <MenuItem Header="Datoteki">
+                                        <MenuItem Header="Izhod" Click="MenuItem_OnClick"></MenuItem>
+                                </MenuItem>
+                                <MenuItem Header="Stiki">
+                                        <MenuItem Header="Dodaj statično" Click="AddStatic"></MenuItem>
+                                        <MenuItem Header="Uredi statično" Click="EditStatic"></MenuItem>
+                                        <MenuItem Header="Dodaj" Click="AddDynamic"></MenuItem>
+                                        <MenuItem Header="Uredi" Click="EditDynamic"></MenuItem>
+                                        <MenuItem Header="Odstrani" Click="DeleteDynamic"></MenuItem>
+                                </MenuItem>
+                        </Menu>
                         <Border Grid.Column="4" Name="AccountAvatarBorder" Width="30" Height="30"/>
                         <Button Grid.Column="5" Classes="App_UpperPanel_RegistrationButton" Name="AccountNameTextButton" Content="Welcome!" Click="Registration_OnClick"/>
                         
@@ -48,12 +57,12 @@
             
                         <!-- Боковая панель с репозиториями -->
                         <DockPanel Classes="App_Content_LeftDockPanel" Name="LeftDockPanel"  Width="250" IsVisible="True">
-                                <Button Content="▷ New chat" Name="ButtonNewChat" DockPanel.Dock="Bottom" IsVisible="false" Click="ButtonNewChat_OnClick"> </Button>
-                                <TreeView>
-                                        <TreeViewItem Header="Chats">
-                                                <TreeViewItem Header="∫ Private chats" PointerPressed="OpenListOfPrivateChats"/>
-                                        </TreeViewItem>
-                                </TreeView> 
+                                <Button Content="▷ New chat" Name="ButtonNewChat" DockPanel.Dock="Bottom" IsVisible="false" Click="ChatCreation_OnClick"> </Button>
+                                <ListBox Classes="App_Content_ChatStackPanel" Name="App_Content_LeftDockPanel_Chats" 
+                                         DoubleTapped="App_Content_LeftDockPanel_Chats_OnDoubleTapped"
+                                         SelectionMode="Single">
+                                        <!-- Chats here -->
+                                </ListBox>
                         </DockPanel>
                         
                         <!-- чат -->
@@ -64,6 +73,7 @@
                                         <RowDefinition Height="Auto"/>
                                         <RowDefinition Height="50"/>
                                 </Grid.RowDefinitions>
+                                <TextBlock ></TextBlock>
                                 
                                 <!-- Верхняя полоса -->
                                 <Grid Grid.Row="0" Classes="App_Content_Chat_UpperPanel">
@@ -106,7 +116,7 @@
                                                 </Rectangle.OpacityMask>
                                         </Rectangle>
 
-                                        <Button Grid.Column="0" Content="⌸"
+                                        <Button Grid.Column="0" Content="☺"
                                                 Click="GetMessageTest"/>
                                         <Button Grid.Column="1" Content="⍩"
                                                 Click="SendMessage" Tag="SendCodeMessage"/>
@@ -115,8 +125,8 @@
                                         <Button Grid.Column="3" Content="➤" Margin="10" Click="SendMessage" Tag="SendTextMessage"/>
                                 </Grid>
                         </Grid>
-                        <StackPanel Grid.Column="1" Classes="App_Content_ChatStackPanel" Grid.Row="1" Name="PrivateChatsStackPanel" IsVisible="True">
-                                <!-- списек чатов -->
+                        <StackPanel Grid.Column="1" Grid.Row="1"  Classes="App_Content_ChatStackPanel" Name="ChatPlaceHolder" IsVisible="True">
+                                <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center"> Get started. Start new chat! </TextBlock>
                         </StackPanel>
                 </Grid>
                 <!--панель состояния-->

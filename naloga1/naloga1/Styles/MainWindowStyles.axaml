@@ -24,10 +24,16 @@
         </Style>
         <Style Selector="Button.App_UpperPanel_RegistrationButton">
                 <Setter Property="HorizontalAlignment" Value="Right"/>
-        </Style> <!--HorizontalAlignment="Right"-->
+        </Style> 
+        <Style Selector=".App_UpperPanel MenuItem">
+                <Setter Property="Foreground" Value="#FFFCF2"/>
+        </Style>
         
         <!--Левая панель-->
         <Style Selector="DockPanel.App_Content_LeftDockPanel">
+                <Setter Property="Background" Value="#252526"></Setter>
+        </Style>
+        <Style Selector=".App_Content_LeftDockPanel ListBox">
                 <Setter Property="Background" Value="#252526"></Setter>
         </Style>
         <Style Selector=".App_Content_LeftDockPanel Button">

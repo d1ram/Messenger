@@ -12,7 +12,9 @@ public interface IChatService
     public void OpenChat(int chatId);
     public void CreatePrivateChat(List<IUser> participants);
     public IChat GetChat(int chatId);
+    public IChat GetChat(IUser user1, IUser user2);
     public IUser GetCompanion(int chatId, IUser user);
+    public void EditChat(IUser user1, IUser user2);
     
     public event Action ChatCreated;
     public event Action<IChat> ChatRemoved;
@@ -87,7 +89,11 @@ public class PrivateChatService : IChatService
         }
     }
     public IChat GetChat(int chatID) => _chatDataBase.GetChat(chatID);
-    
+    public IChat GetChat(IUser user1, IUser user2)
+    { 
+        return _chatDataBase.GetChat(user1, user2);
+    }
+
     public void OpenChat(int chatId)
     {
         var chat = GetChat(chatId);
@@ -96,5 +102,12 @@ public class PrivateChatService : IChatService
     public void AddChatIDtoUser(int chatID, List<int> usersIds)
     {
         _userService.AddChatIDtoUser(chatID, usersIds);
+    }
+
+    public void EditChat(IUser user1, IUser user2)
+    {
+        var chatToEdit = GetChat(user1, user2);
+        if (chatToEdit != null)
+            chatToEdit.ClearMessages();
     }
 }

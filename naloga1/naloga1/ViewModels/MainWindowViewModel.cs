@@ -1,7 +1,11 @@
 using System;
 using Avalonia.Threading;
 using System.Collections.Generic;
+using System.Threading.Tasks;
+using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Layout;
+using Avalonia.Media;
 using naloga1.UI;
 
 namespace naloga1.ViewModels;
@@ -30,6 +34,7 @@ public class MainWindowViewModel
         get => _userAvatar;
         set => _userAvatar = value;
     }
+    
 
     public MainWindowViewModel(IUserService userService, IChatService chatService, 
         IMessageService messageService, IAvatarService avatarService, 
@@ -44,8 +49,6 @@ public class MainWindowViewModel
         _userAvatar = new Image();
         
         Subscribe();
-
-        CreateTestUsers();
     }
     public MainWindowViewModel(IUserService userService, IChatService chatService, 
         IMessageService messageService)
@@ -56,7 +59,6 @@ public class MainWindowViewModel
         
         Subscribe();
 
-        CreateTestUsers();
     }
     private void Subscribe()
     {
@@ -204,5 +206,15 @@ public class MainWindowViewModel
     public void TestDeleteUser()
     {
         _userService.DeleteUser(_userService.GetUser("Igor").ID);
+    }
+
+    public void RegisterUser(string nickName, string AvatarURL)
+    {
+        _userService.RegisterUser(nickName, AvatarURL);
+    }
+
+    public void EditChat(string nickName)
+    {
+        _chatService.EditChat(CurrentUser, _userService.GetUser(nickName));
     }
 }

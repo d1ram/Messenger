@@ -20,5 +20,13 @@ public class RegistrationViewModel
         return false;
     }
 
-    public bool Login(string nickName) => _userService.Login(nickName);
+    public bool Login(string nickName)
+    {
+        if (_userService.CurrentUser != _userService.GetUser(nickName))
+        {
+            return _userService.Login(nickName);
+        }
+
+        return false;
+    }
 }

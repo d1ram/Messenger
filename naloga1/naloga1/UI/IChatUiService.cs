@@ -38,9 +38,7 @@ public class ChatUiService : IChatUiService
         var border = CreateAvatar(user);
         var chatBorder = new Border // Список чатов BORDER
         { // <- TODO Нужно сделать так, чтобы создание UI было не в виде кода, а через classses. внутри уже этих классов прописывать логику
-            Margin = new Thickness(2),
-            BorderThickness = new Thickness(1),
-            BorderBrush = SolidColorBrush.Parse("#252422"),
+            // Margin = new Thickness(2),
             Height = 50,
             Name = user.Nickname, 
             Child = new StackPanel()
@@ -53,7 +51,8 @@ public class ChatUiService : IChatUiService
                     border,
                     new TextBlock()
                     {
-                        Text = user.Nickname
+                        Text = user.Nickname,
+                        Foreground = SolidColorBrush.Parse("#ccc5b9")
                     }
                 }
             },
