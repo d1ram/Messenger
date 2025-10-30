@@ -1,0 +1,20 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="naloga1.ChatEditWindow"
+        Title="Edit chat"
+        MinWidth="200"
+        MinHeight="100"
+        Width="200" Height="100">
+
+    <Window.Styles>
+        <StyleInclude Source="/Styles/ChatEditWindowStyles.axaml"/>
+    </Window.Styles>
+
+    <StackPanel Classes="ChatEdit_MainStackPanel">
+            <Button Classes="ChatEdit_MainStackPanel_ButtonClose" Content="Close" Click="CloseWindow"
+                    HorizontalAlignment="Left"/>
+            <Button Classes="ChatEdit_MainStackPanel_ButtonConfirm" Content="Edit"
+                    Command="{Binding EditChatCommand}"
+                    HorizontalAlignment="Right"/>
+    </StackPanel>
+</Window>

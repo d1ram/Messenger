@@ -4,21 +4,23 @@
         Title="New Chat"
         MinWidth="200"
         MinHeight="100"
-        Width="200" Height="100"
-        >
+        Width="200" Height="100">
 
         <Window.Styles>
                 <StyleInclude Source="/Styles/ChatCreationStyles.axaml"/>
         </Window.Styles>
 
          <StackPanel Classes="ChatCreation_MainStackPanel">
-                 <TextBox Classes="ChatCreation_MainStackPanel_NicknameTextBox" Name="UserNickName" Watermark="User Nickname"> </TextBox>
+                 <TextBox Classes="ChatCreation_MainStackPanel_NicknameTextBox" Name="UserNickName" Watermark="User Nickname"
+                          Text="{Binding UserName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                  <StackPanel Orientation="Horizontal">
                          <Button Classes="ChatCreation_MainStackPanel_ButtonClose" Content="Close" Click="CloseWindow"
                                  HorizontalAlignment="Left"/>
-                         <Button Classes="ChatCreation_MainStackPanel_ButtonConfirm" Content="Confirm" Click="CreateChat"
+                         <Button Classes="ChatCreation_MainStackPanel_ButtonConfirm" Content="Confirm"
+                                 Command="{Binding CreateChatCommand}"
                                  HorizontalAlignment="Right"/>
                  </StackPanel>
-                 <TextBlock Name="StatusTextBlock" Classes="ChatCreation_MainStackPanel_StatusTextBlock"> Please enter companion Nickname </TextBlock>
+                 <TextBlock Name="StatusTextBlock" Classes="ChatCreation_MainStackPanel_StatusTextBlock"
+                            Text="{Binding StatusText}"/>
          </StackPanel>
 </Window>

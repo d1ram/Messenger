@@ -19,20 +19,20 @@
                 <RowDefinition Height="Auto"></RowDefinition>
                 <RowDefinition Height="Auto"></RowDefinition>
             </Grid.RowDefinitions>
-            <TextBox Grid.Row="1" Classes="Registration_MainGrid_UserNameTextBox" Name="UserNameTextBox" Watermark="Your Name"></TextBox>
-            <!-- <TextBox Grid.Row="2" Classes="Registration_MainGrid_UserColorTextBox" Name="UserColorTextBox" Watermark="Pick color"></TextBox> -->
-            <TextBox Grid.Row="3" Classes="Registration_MainGrid_UserAvatarURLTextBox" Name="UserAvatarURLTextBox" Watermark="Avatar URL"></TextBox>
+            <TextBox Grid.Row="1" Classes="Registration_MainGrid_UserNameTextBox" Name="UserNameTextBox" Watermark="Your Name" 
+                     Text="{Binding NickName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+            <TextBox Grid.Row="3" Classes="Registration_MainGrid_UserAvatarURLTextBox" Name="UserAvatarURLTextBox" Watermark="Avatar URL"
+                     Text="{Binding AvatarUrl, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
             <Button Grid.Row="4" Classes="Registration_MainGrid_ButtonClose" Content="Close"
                     HorizontalAlignment="Left"
                     Click="Close"/>
             <Button Grid.Row="4" Classes="Registration_MainGrid_ButtonLogin" Content="Login"
                     HorizontalAlignment="Center"
-                    Click="LoginUser"
-                    />
+                    Command="{Binding LoginCommand}"/>
             <Button Grid.Row="4" Content="Register" Classes="Registration_MainGrid_ButtonConfirm"
                     HorizontalAlignment="Right"
-                    Click="RegisterUser"/>
+                    Command="{Binding RegisterCommand}"/>
             <TextBlock Grid.Row="5" Classes="Registration_MainGrid_StatusTextBlock" Name="StatusTextBlock"
-                       HorizontalAlignment="Center"> Please enter your data. </TextBlock>
+                       HorizontalAlignment="Center" Text="{Binding StatusString}"/>
         </Grid>
 </Window>

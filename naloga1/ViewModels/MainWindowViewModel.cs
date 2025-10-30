@@ -1,16 +1,21 @@
 using System;
 using Avalonia.Threading;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.ComponentModel;
+using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
+using System.Windows.Input;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
 using naloga1.UI;
+using Tmds.DBus.Protocol;
 
 namespace naloga1.ViewModels;
 
-public class MainWindowViewModel
+public class MainWindowViewModel : INotifyPropertyChanged
 {
     public IUser CurrentUser;
     public IChat OpenedChat;
@@ -21,21 +26,106 @@ public class MainWindowViewModel
     private IMessageService _messageService;
     private IAvatarService _avatarService { get; set; }
     private IChatUiService _chatUiService { get; set; }
+    public ObservableCollection<StackPanel> Messages { get; }
+    public ObservableCollection<Border> Chats { get; }
 
     public Action ChatsChanged;
     public Action ChatDeleted;
-    public Action LoginToAccount;
-    
-    public bool IsNewChatButtonVisible = false;
+    public event PropertyChangedEventHandler? PropertyChanged;
+    protected void OnPropertyChanged([CallerMemberName] string name = null)
+    {
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+    }
     
     private Image _userAvatar;
     public Image UserAvatar
     {
         get => _userAvatar;
-        set => _userAvatar = value;
+        set
+        {
+            _userAvatar = value;
+            OnPropertyChanged();
+        }
+    }
+
+    private bool _leftPanelVisible = true;
+    public bool LeftPanelVisible
+    {
+        get => _leftPanelVisible;
+        set
+        {
+            _leftPanelVisible = value;
+            OnPropertyChanged();
+        }
+    }
+
+    private bool _newChatButtonVisible = false;
+    public bool NewChatButtonVisible
+    {
+        get => _newChatButtonVisible;
+        set
+        {
+            _newChatButtonVisible = value;
+            OnPropertyChanged();
+        }
+    }
+
+    private bool _chatPlaceHolderVisible = true;
+    public bool ChatPlaceHolderVisible
+    {
+        get => _chatPlaceHolderVisible;
+        set
+        {
+            _chatPlaceHolderVisible = value;
+            OnPropertyChanged();
+        }
     }
     
+    private bool _chatGridVisible = false;
+    public bool ChatGridVisible
+    {
+        get => _chatGridVisible;
+        set
+        {
+            _chatGridVisible = value;
+            OnPropertyChanged();
+        }
+    }
 
+    private string _toggleButtonContent = "-";
+    public string ToggleButtonContent
+    {
+        get => _toggleButtonContent;
+        set
+        {
+            _toggleButtonContent = value;
+            OnPropertyChanged();
+        }
+    }
+
+    private string _messageInput;
+    public string MessageInput
+    {
+        get => _messageInput;
+        set
+        {
+            _messageInput = value;
+            OnPropertyChanged();
+        }
+    }
+
+    private string _accountNameTextButton = "Welcome!";
+    public string AccountNameTextButton
+    {
+        get => _accountNameTextButton;
+        set
+        {
+            _accountNameTextButton = value;
+            OnPropertyChanged();
+        }
+    }
+    
+    public ICommand ToggleLeftPanelCommand { get; }
     public MainWindowViewModel(IUserService userService, IChatService chatService, 
         IMessageService messageService, IAvatarService avatarService, 
         IChatUiService chatUiService)
@@ -46,19 +136,12 @@ public class MainWindowViewModel
         _avatarService = avatarService;
         _chatUiService = chatUiService;
 
-        _userAvatar = new Image();
+        Messages = new ObservableCollection<StackPanel>();
+        Chats = new ObservableCollection<Border>();
+        UserAvatar = new Image();
+        ToggleLeftPanelCommand = new RelayCommand(TogglePanel);
         
         Subscribe();
-    }
-    public MainWindowViewModel(IUserService userService, IChatService chatService, 
-        IMessageService messageService)
-    {
-        _userService = userService;
-        _chatService = chatService;
-        _messageService = messageService;
-        
-        Subscribe();
-
     }
     private void Subscribe()
     {
@@ -66,6 +149,7 @@ public class MainWindowViewModel
         _chatService.ChatOpened += chat => OnChatOpened(chat.ID);
         _chatService.ChatRemoved += chat => OnChatRemoved(chat);
         _chatService.ChatCreated += () => OnChatCreated();
+        _chatService.MessagesCleared += () => OnMessagesChanged();
     }
     
     private void OnUserChanged(IUser user)
@@ -75,9 +159,11 @@ public class MainWindowViewModel
             CurrentUser = user;
             _chatUiService.SetCurrentUser(user);
             _avatarService.LoadAvatar(UserAvatar, user.AvatarUrl);
-            IsNewChatButtonVisible = true;
             ChatsChanged?.Invoke();
-            LoginToAccount?.Invoke();
+            
+            CloseChatUI();
+            AccountNameTextButton = CurrentUser.Nickname;
+            NewChatButtonVisible = true;
         });
     }
     
@@ -89,6 +175,13 @@ public class MainWindowViewModel
             { 
                 ChatsChanged?.Invoke();
             }
+        });
+    }
+    private void OnMessagesChanged()
+    {
+        Dispatcher.UIThread.Post(() =>
+        {
+            UpdateMessages();
         });
     }
     private void OnChatOpened(int chat)
@@ -112,74 +205,114 @@ public class MainWindowViewModel
     }
     public void CloseChat()
     {
+        CloseChatUI();
         OpenedChat = null;
     }
-    
+
+    private void TogglePanel()
+    {
+        LeftPanelVisible = !LeftPanelVisible;
+        ToggleButtonContent = (LeftPanelVisible ? "-" : "+");
+    }
     public void OpenRegistration()
     {
         var registrationWindow = new RegistrationWindow(new RegistrationViewModel(_userService));
         registrationWindow.Show();
     }
-    public List<Border> ShowChats()
+    public void ShowChats()
     {
-        List<Border> listOfBordersTemp = new List<Border>();
+        Chats.Clear();
+        
         foreach (var chatId in CurrentUser.ChatIDs)
         {
-            var chat = _chatService.GetChat(chatId);
             var chatBorder = _chatUiService.CreateChatBorder(_chatService.GetCompanion(chatId, CurrentUser));
         
-            // Передаем chatId в Tag, чтобы можно было получить в обработчике
             chatBorder.Tag = chatId;
-            listOfBordersTemp.Add(chatBorder);
+            Chats.Add(chatBorder);
         }
-        return listOfBordersTemp;
     }
-    
-    public Border CompanionAvatar { get; private set; }
-    public string CompanionNickname { get; private set; }
-    public List<StackPanel> OpenChat(int chatId)
+
+    private Border _companionAvatar;
+
+    public Border CompanionAvatar
     {
+        get => _companionAvatar;
+        set
+        {
+            _companionAvatar = value;
+            OnPropertyChanged();
+        }
+    }
+    private string _companionNickname;
+    public string CompanionNickname
+    {
+        get => _companionNickname;
+        set
+        {
+            _companionNickname = value;
+            OnPropertyChanged();
+        }
+    }
+
+    private void UpdateMessages()
+    {
+        Messages.Clear();
+
+        foreach (var message in OpenedChat.Messages)
+        {
+            Messages.Add(_chatUiService.CreateMessageUI(message));
+        }
+    }
+
+    private void CloseChatUI()
+    {
+        ChatPlaceHolderVisible = true;
+        ChatGridVisible = false;
+    }
+    private void OpenChatUI()
+    {
+        ChatPlaceHolderVisible = false;
+        ChatGridVisible = true;
+    }
+    public void OpenChat(int chatId)
+    {
+        OpenChatUI();
+        
         var chat = _chatService.GetChat(chatId);
         OpenedChat = chat;
         CurrentCompanion = GetCompanion(chatId);
-        List<StackPanel> listOfMessages = new List<StackPanel>();
+        
+        UpdateMessages();
 
-        foreach (var message in chat.Messages)
-        {
-            listOfMessages.Add(_chatUiService.CreateMessageUI(message));
-        }
-
-        // Обновляем данные для верхней панели
-        CompanionAvatar  = _chatUiService.CreateAvatar(CurrentCompanion, 30, 30);
+        CompanionAvatar  = _chatUiService.CreateAvatar(CurrentCompanion, 30, 30); // <- ЭТУ ЗАЛУПУ ТОЖЕ ПОМНЯТЬ НАДО
         CompanionNickname = CurrentCompanion.Nickname;
-
-        return listOfMessages;
     }
     
     // Добавляем свойства для верхней панели
-    public string GetCompanionNickName(int chatId) => GetCompanion(chatId).Nickname;
     private IUser GetCompanion(int chatId) => _chatService.GetCompanion(chatId, CurrentUser);
-    
-    public StackPanel SendMessage(string action, string messageText, string language = null)
+    public void SendMessage(string action, string language = null)
     {
         switch (action)
         {
-            case "SendTextMessage": // <- registration through service
-                var textMessage = _messageService.CreateTextMessage(CurrentUser, messageText);
+            case "SendTextMessage":
+                var textMessage = _messageService.CreateTextMessage(CurrentUser, MessageInput);
                 _messageService.SendMessage(OpenedChat.ID, textMessage);
-                return _chatUiService.CreateMessageUI(textMessage);
+                Messages.Add(_chatUiService.CreateMessageUI(textMessage));
+                MessageInput = string.Empty;
+                break;
             case "SendCodeMessage":
-                var codeMessage = _messageService.CreateCodeMessage(CurrentUser, messageText, language);
+                var codeMessage = _messageService.CreateCodeMessage(CurrentUser, MessageInput, language);
                 _messageService.SendMessage(OpenedChat.ID, codeMessage);
-                return _chatUiService.CreateMessageUI(codeMessage);
-            default:
-                return null;
+                Messages.Add(_chatUiService.CreateMessageUI(codeMessage));
+                MessageInput = string.Empty;
+                break;
         }
     }
-    public StackPanel GetMessageTest(string text, string language = null)
+    public void GetMessageTest(string language = null)
     {
-        _messageService.SendMessage(OpenedChat.ID, CurrentCompanion, text);
-        return _chatUiService.CreateMessageUI(_messageService.CreateTextMessage(CurrentCompanion,text));
+        _messageService.SendMessage(OpenedChat.ID, CurrentCompanion, MessageInput);
+        Messages.Add(_chatUiService.CreateMessageUI(_messageService.CreateTextMessage(CurrentCompanion,MessageInput)));
+        MessageInput = string.Empty;
     }
     public void OpenChatCreationWindow()
     {
@@ -187,7 +320,7 @@ public class MainWindowViewModel
         chatCreationWindow.Show();
     }
 
-    public bool Login(string nickName) =>
+    public bool LoginTest(string nickName) =>
         _userService.Login(nickName);
     
     public void CreateTestUsers() // TEST FUNCTION - ДОБАВИТЬ В ДРУГОЙ ФАЙЛ
@@ -212,9 +345,10 @@ public class MainWindowViewModel
     {
         _userService.RegisterUser(nickName, AvatarURL);
     }
-
-    public void EditChat(string nickName)
+    
+    public void OpenEditChatWindow(int chatId)
     {
-        _chatService.EditChat(CurrentUser, _userService.GetUser(nickName));
+        var chatEditWindow = new ChatEditWindow(new ChatEditViewModel(_chatService, chatId));
+        chatEditWindow.Show();
     }
 }

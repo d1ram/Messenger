@@ -30,9 +30,8 @@
                                 <ColumnDefinition Width="Auto"></ColumnDefinition>
                                 <ColumnDefinition Width="Auto"></ColumnDefinition>
                         </Grid.ColumnDefinitions>
-                        <!-- <TextBlock Grid.Column="0" Classes="App_UpperPanel_Logo" Text="﹤|﹤"/> -->
-                        <Button Grid.Column="0" x:Name="ToggleButton" Content="-" 
-                                Click="ToggleButton_Click"/>
+                        <Button Grid.Column="0" Name="ToggleButton" Content="{Binding ToggleButtonContent}" 
+                                Command="{Binding ToggleLeftPanelCommand}"/>
                         <Menu Grid.Column="1">
                                 <MenuItem Header="Datoteki">
                                         <MenuItem Header="Izhod" Click="MenuItem_OnClick"></MenuItem>
@@ -45,8 +44,8 @@
                                         <MenuItem Header="Odstrani" Click="DeleteDynamic"></MenuItem>
                                 </MenuItem>
                         </Menu>
-                        <Border Grid.Column="4" Name="AccountAvatarBorder" Width="30" Height="30"/>
-                        <Button Grid.Column="5" Classes="App_UpperPanel_RegistrationButton" Name="AccountNameTextButton" Content="Welcome!" Click="Registration_OnClick"/>
+                        <Border Grid.Column="4" Name="AccountAvatarBorder" Child="{Binding UserAvatar}" Width="30" Height="30"/>
+                        <Button Grid.Column="5" Classes="App_UpperPanel_RegistrationButton" Name="AccountNameTextButton" Content="{Binding AccountNameTextButton}" Click="Registration_OnClick"/>
                         
                 </Grid> <!--CONTENT-->
                 <Grid Grid.Row="1" Classes="App_Content">
@@ -55,18 +54,18 @@
                                 <ColumnDefinition Width="*"/> <!-- Main content -->
                         </Grid.ColumnDefinitions>
             
-                        <!-- Боковая панель с репозиториями -->
-                        <DockPanel Classes="App_Content_LeftDockPanel" Name="LeftDockPanel"  Width="250" IsVisible="True">
-                                <Button Content="▷ New chat" Name="ButtonNewChat" DockPanel.Dock="Bottom" IsVisible="false" Click="ChatCreation_OnClick"> </Button>
+                        <!-- Боковая панель с чатами -->
+                        <DockPanel Classes="App_Content_LeftDockPanel" Name="LeftDockPanel"  Width="250" IsVisible="{Binding LeftPanelVisible}">
+                                <Button Content="▷ New chat" Name="ButtonNewChat" DockPanel.Dock="Bottom" IsVisible="{Binding NewChatButtonVisible}" Click="ChatCreation_OnClick"/>
                                 <ListBox Classes="App_Content_ChatStackPanel" Name="App_Content_LeftDockPanel_Chats" 
-                                         DoubleTapped="App_Content_LeftDockPanel_Chats_OnDoubleTapped"
-                                         SelectionMode="Single">
+                                         SelectionMode="Single"
+                                         ItemsSource="{Binding Chats}">
                                         <!-- Chats here -->
                                 </ListBox>
                         </DockPanel>
                         
                         <!-- чат -->
-                        <Grid Classes="App_Content_Chat" Grid.Column="1" Name="ChatGrid" IsVisible="False">
+                        <Grid Classes="App_Content_Chat" Grid.Column="1" Name="ChatGrid" IsVisible="{Binding ChatGridVisible}">
                                 <Grid.RowDefinitions>
                                         <RowDefinition Height="40"></RowDefinition>
                                         <RowDefinition Height="*"/>
@@ -83,17 +82,17 @@
                                                 <ColumnDefinition Width="Auto"></ColumnDefinition>
                                         </Grid.ColumnDefinitions>
                                         
-                                        <Border Grid.Column="0" Name="TopAvatarImage"/> 
-                                        <TextBlock Grid.Column="1" Name="ChatWithTextBlock"> Chat </TextBlock>
-                                        <!-- <TextBox Grid.Column="2" Watermark="Search"/> -->
+                                        <Border Grid.Column="0" Name="TopAvatarImage" Child="{Binding CompanionAvatar}"/> 
+                                        <TextBlock Grid.Column="1" Name="ChatWithTextBlock" Text="{Binding CompanionNickname}"/>
                                 </Grid>
                                 
                                 <ScrollViewer Grid.Row="1" Grid.RowSpan="3">
-                                        <DockPanel>
-                                                <StackPanel Name="MessagesStackPanel" Orientation="Vertical" Margin="10">
-                                                        <!-- Messages -->
-                                                </StackPanel>
-                                        </DockPanel>
+                                        <ListBox Name="MessagesListBox" 
+                                                 ItemsSource="{Binding Messages}"
+                                                 IsHitTestVisible="False"
+                                                 Focusable="False">
+                                                <!-- Messages -->
+                                        </ListBox>
                                 </ScrollViewer>
                                 
                                 <!-- Панель ввода -->
@@ -121,15 +120,14 @@
                                         <Button Grid.Column="1" Content="⍩"
                                                 Click="SendMessage" Tag="SendCodeMessage"/>
                                         <TextBox Grid.Column="2" Name="MessageInput" 
-                                                 Watermark="message..."/>
+                                                 Watermark="message..."
+                                                 Text="{Binding MessageInput, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                                         <Button Grid.Column="3" Content="➤" Margin="10" Click="SendMessage" Tag="SendTextMessage"/>
                                 </Grid>
                         </Grid>
-                        <StackPanel Grid.Column="1" Grid.Row="1"  Classes="App_Content_ChatStackPanel" Name="ChatPlaceHolder" IsVisible="True">
-                                <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center"> Get started. Start new chat! </TextBlock>
+                        <StackPanel Grid.Column="1" Grid.Row="1"  Classes="App_Content_ChatStackPanel" Name="ChatPlaceHolder" IsVisible="{Binding ChatPlaceHolderVisible}">
+                                <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Text="Start a new chat!"/>
                         </StackPanel>
                 </Grid>
-                <!--панель состояния-->
-                <!-- <Border Grid.Row="2" Classes="App_StatusPanel"> <TextBlock Name="CurrentStateTextBlock" Margin="5,2,0,2"> Current state </TextBlock></Border> -->
         </Grid>
 </Window>

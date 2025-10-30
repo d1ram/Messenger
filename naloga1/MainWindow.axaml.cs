@@ -6,50 +6,28 @@ using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
 using naloga1.ViewModels;
+using Tmds.DBus.Protocol;
 
 namespace naloga1;
 
 public partial class MainWindow : Window
 {
     private MainWindowViewModel _viewModel;
-    private string _currentUserName;
-    public string CurrentUserName
-    {
-        get => _currentUserName;
-        set => _currentUserName = value;
-    }
     public MainWindow(MainWindowViewModel mainWindowViewModel)
     {
         InitializeComponent();
-        _openListOfPrivateChats();
         _viewModel = mainWindowViewModel;
+        DataContext = _viewModel;
         _viewModel.ChatsChanged += () => ShowChats();
-        _viewModel.LoginToAccount += () => UserLogin();
         _viewModel.ChatDeleted += () => CloseChat();
     }
     private void Registration_OnClick(object? sender, RoutedEventArgs e)
     {
         _viewModel.OpenRegistration();
     }
-
-    private void UserLogin()
-    {
-        ButtonNewChat.IsVisible = true;
-        AccountNameTextButton.Content = _viewModel.CurrentUser.Nickname;
-        _currentUserName = _viewModel.CurrentUser.Nickname;
-        AccountAvatarBorder.Child = _viewModel.UserAvatar;
-        
-        _openListOfPrivateChats();
-    }
     public void ShowChats()
     {
-        App_Content_LeftDockPanel_Chats.Items.Clear();
-        var listOfChats = _viewModel.ShowChats();
-        
-        foreach (var chatBorder in listOfChats)
-        {
-            App_Content_LeftDockPanel_Chats.Items.Add(chatBorder);
-        }
+        _viewModel.ShowChats();
         
         App_Content_LeftDockPanel_Chats.SelectionChanged += (sender, e) => 
         {
@@ -59,85 +37,32 @@ public partial class MainWindow : Window
             }
         };
     }
-
-    private void OpenChatUi()
-    {
-        ChatPlaceHolder.IsVisible = false;
-        ChatGrid.IsVisible = true;
-    }
     
     private void OpenChat(int chatId)
     {
-        OpenChatUi();
-        
-        MessagesStackPanel.Children.Clear();
-        // Получаем сообщения из ViewModel
-        var messages = _viewModel.OpenChat(chatId);
-        foreach (var messagePanel in messages)
-        {
-            MessagesStackPanel.Children.Add(messagePanel);
-        }
-        
-        // Устанавливаем аватар и никнейм из ViewModel
-        TopAvatarImage.Child = _viewModel.CompanionAvatar;
-        ChatWithTextBlock.Text = _viewModel.CompanionNickname;
+        _viewModel.OpenChat(chatId); 
     }
-    private void CloseChat()
+    private void CloseChat() 
     {
-        _openListOfPrivateChats();
-        _viewModel.CloseChat(); // <- viewmodel, void (openedChat = null)
+        _viewModel.CloseChat();
     }
-    private void _openListOfPrivateChats()
-    {
-        ChatPlaceHolder.IsVisible = true;
-        ChatGrid.IsVisible = false;
-
-        MessagesStackPanel.Children.Clear();
-    }
-    private void OpenListOfPrivateChats(object? sender, PointerPressedEventArgs e)
-    {
-        _openListOfPrivateChats();
-    }
-    private void ToggleButton_Click(object? sender, RoutedEventArgs e)
-    {
-        LeftDockPanel.IsVisible = !LeftDockPanel.IsVisible;
-        ToggleButton.Content = (LeftDockPanel.IsVisible ? "-" : "+");
-    }
-
     private void SendMessage(object? sender, RoutedEventArgs e)
     {
         if (sender is Button button)
         {
             var action = button.Tag as string;
-
-            switch (action)
-            {
-                case "SendTextMessage":
-                    var textMessageBorder = _viewModel.SendMessage("SendTextMessage", MessageInput.Text); // <- viewmodel, should return border
-                    MessagesStackPanel.Children.Add(textMessageBorder);
-                    MessageInput.Clear();
-                    break;
-                case "SendCodeMessage":
-                    var codeMessageBorder = _viewModel.SendMessage("SendCodeMessage", MessageInput.Text, "C#"); // <-viewmodel, should return border
-                    MessagesStackPanel.Children.Add(codeMessageBorder);
-                    MessageInput.Clear();
-                    break;
-            }
+            
+            _viewModel.SendMessage(action, "C#"); 
         }
     }
     private void GetMessageTest(object? sender, RoutedEventArgs e)
     {
-        var messageBorder = _viewModel.GetMessageTest(MessageInput.Text); // <- viewmodel, should return border
-        MessagesStackPanel.Children.Add(messageBorder);
-        MessageInput.Clear();
+        _viewModel.GetMessageTest();
     }
     private void MenuItem_OnClick(object? sender, RoutedEventArgs e)
     {
         Close();
     }
-
-    private void App_Content_LeftDockPanel_Chats_OnDoubleTapped(object? sender, TappedEventArgs e) { }
-    
     private async Task ShowSimpleMessage(string message, string title = "Obvestilo")
     {
         var dialog = new Window
@@ -199,12 +124,12 @@ public partial class MainWindow : Window
     {
         _viewModel.OpenChatCreationWindow();
     }
-    private async void EditDynamic(object? sender, RoutedEventArgs e)
+    private void EditDynamic(object? sender, RoutedEventArgs e)
     {
-        _viewModel.EditChat("Igor");
-        await ShowSimpleMessage(
-            "Chat with Igor cleared.",
-            "Uredi");
+        if (App_Content_LeftDockPanel_Chats.SelectedItem is Border border && border.Tag is int chatId)
+        {
+            _viewModel.OpenEditChatWindow(chatId);
+        }
     }
     private async void DeleteDynamic(object? sender, RoutedEventArgs e)
     {

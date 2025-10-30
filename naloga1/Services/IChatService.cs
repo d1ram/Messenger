@@ -15,10 +15,11 @@ public interface IChatService
     public IChat GetChat(IUser user1, IUser user2);
     public IUser GetCompanion(int chatId, IUser user);
     public void EditChat(IUser user1, IUser user2);
-    
+    public void EditChat(int chatId);
     public event Action ChatCreated;
     public event Action<IChat> ChatRemoved;
     public event Action<IChat> ChatOpened;
+    public event Action MessagesCleared;
 }
 public class PrivateChatService : IChatService
 {
@@ -29,6 +30,7 @@ public class PrivateChatService : IChatService
     public event Action ChatCreated;
     public event Action<IChat> ChatRemoved;
     public event Action<IChat> ChatOpened;
+    public event Action MessagesCleared;
     
     public PrivateChatService(IUserService userService, PrivateChatDataBase chatDataBase, IChatsFactory chatFactory)
     {
@@ -108,6 +110,18 @@ public class PrivateChatService : IChatService
     {
         var chatToEdit = GetChat(user1, user2);
         if (chatToEdit != null)
+        {
             chatToEdit.ClearMessages();
+            MessagesCleared?.Invoke();
+        }
+    }
+    public void EditChat(int chatId)
+    {
+        var chatToEdit = GetChat(chatId);
+        if (chatToEdit != null)
+        {
+            chatToEdit.ClearMessages();
+            MessagesCleared?.Invoke();
+        }
     }
 }
