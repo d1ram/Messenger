@@ -1,0 +1,12 @@
+{
+  "Version": 1,
+  "Hash": "iW3fkqsUmIhSkjaA7Vh4WVKclgZiWwXrZt5kb9LKWrY=",
+  "Source": "MessengerAPI",
+  "BasePath": "_content/MessengerAPI",
+  "Mode": "Default",
+  "ManifestType": "Build",
+  "ReferencedProjectsConfiguration": [],
+  "DiscoveryPatterns": [],
+  "Assets": [],
+  "Endpoints": []
+}
